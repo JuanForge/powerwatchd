@@ -26,10 +26,6 @@ class UPS:
         self.cache = {}
         self.timelifecache: float = cacheTime
         self.debug = debug
-        # self.simulate = {
-        #                     "__meta__": {"start_time": time.monotonic()},
-        #                     "simulate": simulate
-        #                 }
         
         try:
             kwargs: dict[str, str|int] = {
@@ -69,12 +65,6 @@ class UPS:
                 if self.cache["data"] == None:
                     raise RuntimeError("UPS data stale ( 53 )")
                 
-                # if self.simulate["simulate"]:
-                #     self.cache["data"]["battery.charge"] = str(max(
-                #         0,
-                #         100 - (time.monotonic() - self.simulate["__meta__"]["start_time"]) * self.simulate["simulate"]["battery_drain_rate_sec"]
-                #     ))
-                
                 if self.debug:
                     print(f"time for status ups : {time.monotonic() - start_time}")
                 self.cache["time"] = time.monotonic()
@@ -96,7 +86,6 @@ def client(
         sock.settimeout(0.5)
         session = nt_client.server(sock)
         
-        # start_time_init = time.monotonic()
         start_time_ping = time.monotonic()
         
         data = session._session.recv()
@@ -299,7 +288,6 @@ if __name__ == "__main__":
             backend=args.ups_backend,
             ups_name=args.ups_name,
             debug=args.debug,
-            # simulate=simulate_profile,
             ups_host=args.ups_backend_host,
             ups_port=args.ups_backend_port
         )

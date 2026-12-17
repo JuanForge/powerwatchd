@@ -86,7 +86,6 @@ class main:
         self.threadbeep: None|threading.Thread = None
         self.threadbeepSTOP = threading.Event()
         self.oldstatus: bool|None = None
-        #self.threads = None
         self.service_table: list[dict[str, str|list[str]]] = []
         self.beep = beep
         self.tasks = self.JSON.OnBattery.StopTask
