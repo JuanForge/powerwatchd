@@ -1,12 +1,12 @@
 # base protocol : Korixa v0.0.2-alpha
-import cbor2
+import datetime
+import secrets
 import socket
 import struct
-import secrets
 import threading
 
-from functools import wraps
-from datetime import datetime, timezone
+import cbor2
+
 
 class errors:
     class BlockSizeTooLarge(Exception): pass
@@ -52,11 +52,12 @@ class network:
     def _decodeInt(self, value: bytes) -> int:
         return struct.unpack("!I", value)[0]
     
+    # pyrefly: ignore[implicit-any-type-argument]
     def _send(self, obj: dict):
         if self.debug:
             print(f"Sending: {str(obj)[:256]}")
         ID = secrets.token_hex(8)
-        payload = {"data": obj, "id": ID, "datetime": datetime.now(timezone.utc)}  # received
+        payload = {"data": obj, "id": ID, "datetime": datetime.datetime.now(datetime.UTC)}  # received
         payload = cbor2.dumps(payload)
         #print(f"Payload size: {len(payload)} bytes")
         size = self._encodeInt(len(payload))
@@ -75,6 +76,7 @@ class network:
                     break
             return buffer
     
+    # pyrefly: ignore[implicit-any-type-argument]
     def _recv(self) -> dict:
         if self.debug:
             print("Waiting to receive data...")
@@ -82,12 +84,14 @@ class network:
         if dataSize > self.maxSizeBuffer:
             raise errors.BlockSizeTooLarge(f"71 : BUFFER OVERFLOW : data size > maxSizeBuffer, received size_data: {dataSize}, maxSizeBuffer: {self.maxSizeBuffer}")
         dataRaw = self._recvall(dataSize)
+        # pyrefly: ignore[implicit-any-type-argument]
         entry: dict = cbor2.loads(dataRaw)
         return entry["data"]
     
     def recv(self, stream: bool = False):
         return self._recv()
     
+    # pyrefly: ignore[implicit-any-type-argument]
     def send(self, obj: dict):
         self._send(obj)
     
