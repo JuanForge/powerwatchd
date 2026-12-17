@@ -1,4 +1,5 @@
 import argparse
+import os
 import socket
 import sys
 import threading
@@ -138,28 +139,32 @@ def client(
             sock.close()
 
 def prometheus_thread(metrics: prometheus.session, host: str, port: int, ups: UPS):
-    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-    sock.bind((host, port))
-    sock.listen(20)
-    
-    print(f"Prometheus listen {host}:{port}")
-    while True:
-        try:
-            conn = sock.accept()[0]
-            
-            data = b""
-            while b"\r\n\r\n" not in data and len(data) < ( 1024 * 1024 * 4):
-                chunk = conn.recv(1024)
-                if not chunk:
-                    break
-                data += chunk
-            else:
-                # pyrefly: ignore[bad-argument-type]
-                metrics.update(ups.status())
-                conn.sendall(metrics._dumps())
-        except Exception:  # noqa: BLE001
-            print(traceback.format_exc())
+    try:
+        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        sock.bind((host, port))
+        sock.listen(20)
+        
+        print(f"Prometheus listen {host}:{port}")
+        while True:
+            try:
+                conn = sock.accept()[0]
+                
+                data = b""
+                while b"\r\n\r\n" not in data and len(data) < ( 1024 * 1024 * 4):
+                    chunk = conn.recv(1024)
+                    if not chunk:
+                        break
+                    data += chunk
+                else:
+                    # pyrefly: ignore[bad-argument-type]
+                    metrics.update(ups.status())
+                    conn.sendall(metrics._dumps())
+            except Exception:  # noqa: BLE001
+                print(traceback.format_exc())
+    except BaseException:  # noqa: BLE001
+        print(traceback.format_exc())
+        os._exit(167)
 
 if __name__ == "__main__":
     # with open('simulate.profiles.json', 'r') as file:
