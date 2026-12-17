@@ -55,7 +55,7 @@ def AntiBoucle(tasks: list[config.StopTask]):
     return True
 
 def audio(STOP: threading.Event):
-    while not STOP.wait(2):
+    while not STOP.wait(8):
         buzzer.beep(2000, 500)
 
 def shutdown():
