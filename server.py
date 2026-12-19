@@ -363,7 +363,7 @@ if __name__ == "__main__":
             try:
                 conn, addr = sock.accept()
                 if args.max_clients is None or len(threads) <= args.max_clients:
-                    thread = threading.Thread(target=client, args=(metrics, conn, addr, ups, notification), daemon=True)
+                    thread = threading.Thread(target=client, args=(conn, addr, metrics, ups, notification), daemon=True)
                     thread.start()
                     threads.append(thread)
                     
