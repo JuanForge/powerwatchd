@@ -21,6 +21,10 @@ Key Features:
 - Event detection via USB HID (NUT)
 - Immediate, graceful service shutdowns
 
+> **Note:** the client relies on `Restart=always` in its systemd unit for
+> self-healing (connection loss, keepalive death, exit codes). Without it,
+> a failed client stays dead until manual restart.
+
 ## Features
 
 - UPS event detection
