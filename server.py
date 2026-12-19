@@ -364,11 +364,25 @@ if __name__ == "__main__":
         sock.bind((args.host, args.port))
         sock.listen(20)
         
+        sock.settimeout(1)
+        
+        last_ok = time.monotonic()
+        
         while not exit.is_set():
             try:
-                conn, addr = sock.accept()
+                try:
+                    conn, addr = sock.accept()
+                except TimeoutError:
+                    continue
+                
                 if args.max_clients is None or len(threads) <= args.max_clients:
-                    thread = threading.Thread(target=client, args=(conn, addr, metrics, ups, notification, exit), daemon=True)
+                    
+                    thread = threading.Thread(
+                        target=client,
+                        args=(conn, addr, metrics, ups, notification, exit),
+                        daemon=True
+                    )
+                    
                     thread.start()
                     threads.append(thread)
                     
@@ -376,11 +390,18 @@ if __name__ == "__main__":
                         if not unit.is_alive():
                             unit.join()
                             threads.remove(unit)
+                    
+                    last_ok = time.monotonic()
                 else:
                     try: conn.close()
                     except: pass  # noqa: E722, S110
             except Exception:  # noqa: BLE001
                 print(traceback.format_exc())
+                
+                if time.monotonic() - last_ok > 30:
+                    sys.exit(402)
+                else:
+                    time.sleep(1)
         
         print("exit !")
     except KeyboardInterrupt:
