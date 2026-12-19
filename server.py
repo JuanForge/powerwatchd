@@ -380,6 +380,11 @@ if __name__ == "__main__":
                 except TimeoutError:
                     continue
                 
+                for unit in threads.copy():
+                    if not unit.is_alive():
+                        unit.join()
+                        threads.remove(unit)
+                
                 if args.max_clients is None or len(threads) < args.max_clients:
                     
                     thread = threading.Thread(
@@ -391,10 +396,6 @@ if __name__ == "__main__":
                     thread.start()
                     threads.append(thread)
                     
-                    for unit in threads.copy():
-                        if not unit.is_alive():
-                            unit.join()
-                            threads.remove(unit)
                     
                     last_ok = time.monotonic()
                 else:
