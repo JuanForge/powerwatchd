@@ -104,10 +104,12 @@ def client(
             metrics.addclient(name=name, ip=addr[0], time=int(time.monotonic() - start_time_connect))
             try:
                 data = session.recv()
+                metrics.recv_pkts()
                 
                 start_time_ping = time.monotonic()
                 
                 if isinstance(data, types.ping):
+                    metrics.sent_pkts()
                     session.pong()
                 
                 data = ups.status()
@@ -133,6 +135,7 @@ def client(
                 #  le client fais sa demande tout les 4s donc on revois les info sur ce temps a la place d'un style Event,
                 # 85fc9fc6c2dc7c2a08fbda789c2e468434391ea4 contient le changement qui sont merdeux
                 # -- bas --
+                metrics.sent_pkts()  # new
                 session.UPS(
                     status=status,
                     # pyrefly: ignore[bad-argument-type]

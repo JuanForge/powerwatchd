@@ -3,6 +3,7 @@ from typing import Union
 from prometheus_client import (
     CONTENT_TYPE_LATEST,
     CollectorRegistry,
+    Counter,
     Gauge,
     Info,
     generate_latest,
@@ -12,12 +13,31 @@ from prometheus_client import (
 class session:
     def __init__(self) -> None:
         self.registry = CollectorRegistry()
-        self.metrics: dict[str, Union[Gauge, Info]] = {"clients": Gauge(
-                                                        "clients",
-                                                        "connected clients",
-                                                        ["name", "ip", "ID"], registry=self.registry
-                                                    )
+        self.metrics: dict[str, Union[Gauge, Info]] = {  # noqa: UP007
+            "clients": Gauge(
+                "clients",
+                "connected clients",
+                ["name", "ip", "ID"],
+                registry=self.registry
+            )
         }
+        
+        self.metrics_network_packets_total = Counter(
+            "network_packets_total",
+            "Total network packets protocol",
+            ["direction"],
+            registry=self.registry
+        )
+    
+    def sent_pkts(self) -> None:
+        self.metrics_network_packets_total.labels(
+            direction="sent"
+        ).inc()
+    
+    def recv_pkts(self) -> None:
+        self.metrics_network_packets_total.labels(
+            direction="received"
+        ).inc()
     
     def _set_value(self, key: str, value: str|float) -> None:
         name = key.replace(".", "_")
