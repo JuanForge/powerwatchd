@@ -380,7 +380,7 @@ if __name__ == "__main__":
                 except TimeoutError:
                     continue
                 
-                if args.max_clients is None or len(threads) <= args.max_clients:
+                if args.max_clients is None or len(threads) < args.max_clients:
                     
                     thread = threading.Thread(
                         target=client,
