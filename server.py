@@ -293,7 +293,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--notification-off-time",
         type=int,
-        default=120,
+        default=240,
         help="Time interval in seconds between notifications when the UPS is offline."
     )
     # parser.add_argument(
