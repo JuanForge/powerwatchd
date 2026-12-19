@@ -78,6 +78,6 @@ class main:
                     target=self._thread,
                     args=(message,),
                     daemon=True
-                )
+                ).start()
             else:
                 self._thread(message)
