@@ -1,4 +1,8 @@
 import socket
+import traceback
+from typing import Any
+
+from src.ups import errors
 
 
 class session:
@@ -15,14 +19,21 @@ class session:
                 d[parts[2]] = parts[3][1:-1]
         return d
     
-    def status(self) -> dict:
-        self.sock.sendall(f"LIST VAR {self.ups_name}\n".encode("utf-8"))  # noqa: UP012
-        data = b""
-        while True:
-            chunk = self.sock.recv(2048)
-            data += chunk
-            if f"END LIST VAR {self.ups_name}".encode("utf-8") in data:  # noqa: UP012
-                return self._decoder(data.decode().replace(f"BEGIN LIST VAR {self.ups_name}", "", 1).replace(f"END LIST VAR {self.ups_name}", "", 1))
+    def status(self) -> dict[Any, Any]:
+        "raise with errors.BackendDeadError"
+        try:
+            self.sock.sendall(f"LIST VAR {self.ups_name}\n".encode("utf-8"))  # noqa: UP012
+            data = b""
+            while True:
+                chunk = self.sock.recv(2048)
+                data += chunk
+                if f"END LIST VAR {self.ups_name}".encode("utf-8") in data:  # noqa: UP012
+                    return self._decoder(data.decode().replace(f"BEGIN LIST VAR {self.ups_name}", "", 1).replace(f"END LIST VAR {self.ups_name}", "", 1))
+                elif chunk == b"":
+                    raise errors.BackendDeadError("The UPS closed the connection.")
+        except errors.BackendDeadError: raise
+        except Exception:  # noqa: BLE001
+            raise errors.BackendDeadError(traceback.format_exc())
     
     def close(self):
         self.sock.close()

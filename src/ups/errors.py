@@ -1,0 +1,1 @@
+class BackendDeadError(Exception): pass
