@@ -1,6 +1,7 @@
 import argparse
 import os
 import socket
+import subprocess
 import sys
 import threading
 import time
@@ -58,10 +59,27 @@ def audio(STOP: threading.Event):
     while not STOP.wait(8):
         buzzer.beep(2000, 500)
 
+def _flush():
+    sys.stdout.flush()
+    sys.stderr.flush()
+
 def shutdown():
-    time.sleep(2)
-    login1 = SystemBus().get(".login1")
-    login1.PowerOff(False)
+    # // time.sleep(2)
+    _flush()
+    try:
+        login1 = SystemBus().get(".login1")
+        login1.PowerOff(False)
+    except Exception:  # noqa: BLE001
+        print(traceback.format_exc())
+        _flush()
+        try:
+            subprocess.run(["systemctl", "poweroff"], timeout=10, check=True)
+        except Exception:  # noqa: BLE001
+            print(traceback.format_exc())
+            _flush()
+            os.system("sync; echo o > /proc/sysrq-trigger")
+    finally:
+        os._exit(74)
 
 def unit(percent: int, task: config.StopTask, tasks: list[config.StopTask]):
     bus = SystemBus()
