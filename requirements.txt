@@ -1,11 +1,11 @@
 pydbus==0.6.0
 
 # protocol
-cbor2==5.8.0
+cbor2==6.3.0
 
 # backend 1
 nut2==2.1.1
 
 prometheus-client==0.25.0
 
-pydantic
+pydantic==2.14.4
