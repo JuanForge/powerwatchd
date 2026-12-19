@@ -17,7 +17,7 @@ class session:
             "clients": Gauge(
                 "clients",
                 "connected clients",
-                ["name", "ip", "ID"],
+                ["name", "ip"],
                 registry=self.registry
             )
         }
