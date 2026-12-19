@@ -133,7 +133,7 @@ class main:
             for task in self.tasks:
                 unit(charge, task, tasks=self.tasks)
             
-            if charge <= JSON.OnBattery.shutdown.percent:
+            if charge <= self.JSON.OnBattery.shutdown.percent:
                 print("SHUTDOWN")
                 shutdown()
         
