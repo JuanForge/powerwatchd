@@ -21,13 +21,15 @@ ifbuzzer = True
 if ifbuzzer:
     from src import buzzer
 
-def keepalive(session: nt_client.client):
+def keepalive(session: nt_client.client, Event: threading.Event):
     try:
         while True:
             session.ping()
             time.sleep(4)
     except:  # noqa: E722
         print(f"KEEP ALIVE : {traceback.format_exc()}")
+    finally:
+        Event.set()
 
 def AntiBoucle(tasks: list[config.StopTask]):
     seen = set()
@@ -252,10 +254,15 @@ if __name__ == "__main__":
         
         session._sock.settimeout(1)
         
-        keepalive_thread = threading.Thread(target=keepalive, args=(session,), daemon=True)
+        keepalive_thread_Event = threading.Event()
+        keepalive_thread = threading.Thread(
+            target=keepalive,
+            args=(session, keepalive_thread_Event),
+            daemon=True
+        )
         keepalive_thread.start()
         
-        while True:
+        while not keepalive_thread_Event.is_set():
             try:
                 data = session.recv()
                 
@@ -265,12 +272,13 @@ if __name__ == "__main__":
                 elif isinstance(data, types.pong):
                     pass
                 
-                if not keepalive_thread.is_alive():
-                    raise RuntimeError("keepalive thread is dead")
+                # if not keepalive_thread.is_alive():
+                #     raise RuntimeError("keepalive thread is dead")
             except TimeoutError:
                 continue
-    except KeyboardInterrupt:
-        pass
+        else:  # noqa: PLW0120
+            raise RuntimeError("keepalive thread is dead")
+    except KeyboardInterrupt: pass
     except Exception:  # noqa: BLE001
         print(traceback.format_exc())
     finally:
