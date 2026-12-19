@@ -138,8 +138,7 @@ def client(
                 metrics.sent_pkts()  # new
                 session.UPS(
                     status=status,
-                    # pyrefly: ignore[bad-argument-type]
-                    battery_charge=data["battery.charge"]
+                    battery_charge=int(data["battery.charge"])
                 )
                 
                 # end bloc
