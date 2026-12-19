@@ -1,3 +1,5 @@
+set -e
+
 sudo apt install build-essential
 sudo apt install python3
 sudo apt install python3-venv
