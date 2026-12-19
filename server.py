@@ -332,7 +332,7 @@ if __name__ == "__main__":
         chat=args.notification_chat,
         time_off=args.notification_off_time
     )
-    notification.send(100, True, "Server started", False)
+    notification.send(100, True, "Server started", True)
     
     # if any([args.simulate_profile]): # args.simulate_power_outage, args.battery_drain_rate
     #     print("\033[38;5;208m[WARNING]\033[0m [TEST MODE] Application started in simulation mode. This instance is NOT intended for production use.\033[0m")
