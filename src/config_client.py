@@ -24,7 +24,7 @@ class Shutdown(StrictModel):
 class StopTask(StrictModel):
     name: str
     dependency: list[str] = Field(default_factory=list)
-    percent: int = Field(ge=0, le=100)
+    percent: int = Field(ge=0, le=100, default=100)
 
 
 class OnBattery(StrictModel):
