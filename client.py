@@ -220,7 +220,7 @@ if __name__ == "__main__":
     sock = None
     try:
         i = 0
-        while i != JSON.offlineServer.retry:
+        while i != (JSON.offlineServer.retry or 1):
             try:
                 sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
                 sock.settimeout(JSON.offlineServer.tcpTimeoutSec)
