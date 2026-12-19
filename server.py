@@ -164,6 +164,7 @@ def client(
             sock.close()
 
 def prometheus_thread(metrics: prometheus.session, host: str, port: int, ups: UPS):
+    conn = False
     try:
         sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -174,6 +175,7 @@ def prometheus_thread(metrics: prometheus.session, host: str, port: int, ups: UP
         while True:
             try:
                 conn = sock.accept()[0]
+                conn.settimeout(5)
                 
                 data = b""
                 while b"\r\n\r\n" not in data and len(data) < ( 1024 * 1024 * 4):
@@ -187,9 +189,12 @@ def prometheus_thread(metrics: prometheus.session, host: str, port: int, ups: UP
                     conn.sendall(metrics._dumps())
             except Exception:  # noqa: BLE001
                 print(traceback.format_exc())
+            finally:
+                if conn:
+                    conn.close()
     except BaseException:  # noqa: BLE001
         print(traceback.format_exc())
-        os._exit(167)
+        os._exit(197)
 
 if __name__ == "__main__":
     # with open('simulate.profiles.json', 'r') as file:
