@@ -25,6 +25,8 @@ Key Features:
 > self-healing (connection loss, keepalive death, exit codes). Without it,
 > a failed client stays dead until manual restart.
 
+> Backends other than 2 are likely to be deprecated.
+
 ## Features
 
 - UPS event detection
