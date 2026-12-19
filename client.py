@@ -94,7 +94,7 @@ def unit(percent: int, task: config.StopTask, tasks: list[config.StopTask]):
     
     if percent <= task.percent:
         print(f"[WARNING] : STOP : {task.name}")
-        systemd.service.stop(task.name, bus=bus)
+        systemd.service.stop(task.name, bus=bus, lock=True)
         return True
     else:
         return False
@@ -158,7 +158,7 @@ class main:
                         
                         print(f"[DEBUG] : Start : {tache}")
                         
-                        systemd.service.start(tache, bus=self.bus)
+                        systemd.service.start(tache, bus=self.bus, lock=True)
                     if task['status'] == 'active':
                         __load__(str(task['name']))
                 self.service_table = []

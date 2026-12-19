@@ -1,10 +1,10 @@
 import traceback
-from typing import Literal
+from typing import Any, Literal
 
-from pydbus import SystemBus
+# from pydbus import SystemBus
 
 
-def status(name: str, bus) -> dict[
+def status(name: str, bus: Any) -> dict[
                                                     Literal["status", "boot"],
                                                     Literal[
                                                         "active", "reloading", "inactive", "failed",
