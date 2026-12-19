@@ -15,7 +15,7 @@ class errors:
 class network:
     def __init__(self, sock: socket.socket, maxSizeBuffer: int = int(0.5 * 1024 *1024)): # 0.5 MB # 0.5 * 1024 *1024
         """
-        Cette version du protocole est physiquement limitée a ce que chaque bloc ne dépasse pas 4 Go.
+        32bits
         """
         self.sock = sock
         self.debug = False
@@ -66,15 +66,17 @@ class network:
     
     def _recvall(self, size: int) -> bytes:
         with self.lockRecv:
-            buffer = b""
-            while True:
-                data = self.sock.recv(size - len(buffer))
+            while len(self.buffer) < size:
+                data = self.sock.recv(size - len(self.buffer))
                 if not data:
                     raise RuntimeError("PKG socket : ERROR : data size == 0")
-                buffer += data
-                if len(buffer) == size:
-                    break
-            return buffer
+                
+                self.buffer += data
+            
+            value = self.buffer[:size]
+            self.buffer = self.buffer[size:]
+            
+            return value
     
     # pyrefly: ignore[implicit-any-type-argument]
     def _recv(self) -> dict:

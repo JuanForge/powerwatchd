@@ -262,20 +262,22 @@ if __name__ == "__main__":
         )
         keepalive_thread.start()
         
+        last_frame = time.monotonic()
+        
         while not keepalive_thread_Event.is_set():
             try:
                 data = session.recv()
+                last_frame = time.monotonic()
                 
                 if isinstance(data, types.UPS):
                     app.update(data.status, data.battery_charge)
                 
                 elif isinstance(data, types.pong):
                     pass
-                
-                # if not keepalive_thread.is_alive():
-                #     raise RuntimeError("keepalive thread is dead")
             except TimeoutError:
-                continue
+                if time.monotonic() - last_frame > 10:
+                    raise RuntimeError("no complete frame for >10s")
+                # continue
         else:  # noqa: PLW0120
             raise RuntimeError("keepalive thread is dead")
     except KeyboardInterrupt: pass
