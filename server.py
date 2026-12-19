@@ -97,7 +97,7 @@ def client(
         if data["type"] != "handshake_name":
             raise ConnectionError("Expected handshake message")
         
-        name = str(data.get("name", "unknown"))
+        name = str(data['name'] or "unknown")
         session._session.send({"type": "handshake_ack"})
         
         # ID = secrets.token_hex(20)
