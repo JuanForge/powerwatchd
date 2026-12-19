@@ -6,6 +6,7 @@ import threading
 import time
 import traceback
 
+import src.ups.errors
 from src import prometheus
 from src.notification.client import main as notification_client
 from src.protocol import client as nt_client
@@ -78,7 +79,8 @@ def client(
     addr: tuple[str, int]|tuple[str, int, int, int],
     metrics: prometheus.session,
     ups: UPS,
-    notification: notification_client
+    notification: notification_client,
+    exit: threading.Event
 ) -> None:
     LastStatus: str = ""
     timeoutNoPing = 10
@@ -151,6 +153,8 @@ def client(
                     return
                 else:
                     continue
+    except src.ups.errors.BackendDeadError:
+        exit.set()
     except:  # noqa: E722
         print(traceback.format_exc())
     finally:
@@ -340,6 +344,8 @@ if __name__ == "__main__":
     metrics = prometheus.session()
     threads: list[threading.Thread] = []
     
+    exit = threading.Event()
+    
     try:
         ups = UPS(
             cacheTime=args.ups_cache_time,
@@ -358,11 +364,11 @@ if __name__ == "__main__":
         sock.bind((args.host, args.port))
         sock.listen(20)
         
-        while True:
+        while not exit.is_set():
             try:
                 conn, addr = sock.accept()
                 if args.max_clients is None or len(threads) <= args.max_clients:
-                    thread = threading.Thread(target=client, args=(conn, addr, metrics, ups, notification), daemon=True)
+                    thread = threading.Thread(target=client, args=(conn, addr, metrics, ups, notification, exit), daemon=True)
                     thread.start()
                     threads.append(thread)
                     
@@ -375,6 +381,8 @@ if __name__ == "__main__":
                     except: pass  # noqa: E722, S110
             except Exception:  # noqa: BLE001
                 print(traceback.format_exc())
+        
+        print("exit !")
     except KeyboardInterrupt:
         pass
     except UPS.backend_ConnectionRefusedError as e:
