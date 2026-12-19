@@ -105,7 +105,7 @@ class main:
         self.bus = SystemBus()
         self.threadbeep: None|threading.Thread = None
         self.threadbeepSTOP = threading.Event()
-        self.oldstatus: bool|None = None
+        self.oldstatus: bool = True # None
         self.service_table: list[dict[str, str|list[str]]] = []
         self.beep = beep
         self.tasks = self.JSON.OnBattery.StopTask
