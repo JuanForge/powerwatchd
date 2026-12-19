@@ -27,6 +27,7 @@ Key Features:
 
 > Backends other than 2 are likely to be deprecated.
 
+> Service ports must never be exposed to public networks. Always access them through an SSH tunnel.
 ## Features
 
 - UPS event detection
