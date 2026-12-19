@@ -319,7 +319,7 @@ if __name__ == "__main__":
         backend=args.notification_backend,
         token=args.notification_token,
         chat=args.notification_chat,
-        time_off=args.notification.off.time
+        time_off=args.notification_off_time
     )
     notification.send(100, True, "Server started", False)
     
