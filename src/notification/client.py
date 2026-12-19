@@ -35,6 +35,19 @@ class main:
             print(traceback.format_exc())
             raise
     
+    def _send(self, content: str, fork: bool):
+        if fork:
+            threading.Thread(
+                target=self._thread,
+                args=(content,),
+                daemon=True
+            ).start()
+        else:
+            self._thread(content)
+    
+    def send_msg(self, content: str, fork: bool = True):
+        self._send(content, fork=fork)
+    
     def send(self, percent: int, status: bool, message: str = "", fork: bool = True) -> None:
         requit_update = False
         
@@ -57,8 +70,7 @@ class main:
         
         if requit_update:
             message = (
-                f"""
-                ```json
+                f"""```json
                 {
                     json.dumps(
                         {
@@ -69,15 +81,6 @@ class main:
                     )
                 }
                 ```
-                {message}
-                """
+                {message}"""
             )
-            
-            if fork:
-                threading.Thread(
-                    target=self._thread,
-                    args=(message,),
-                    daemon=True
-                ).start()
-            else:
-                self._thread(message)
+            self._send(message, fork=fork)

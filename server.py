@@ -98,6 +98,9 @@ def client(
             raise ConnectionError("Expected handshake message")
         
         name = str(data['name'] or "unknown")
+        
+        notification.send_msg(f"login: {name}")
+        
         session._session.send({"type": "handshake_ack"})
         
         # ID = secrets.token_hex(20)
@@ -158,8 +161,11 @@ def client(
     except:  # noqa: E722
         print(traceback.format_exc())
     finally:
+        notification.send_msg(f"logout: {name}")
+        
         if (type(name) == str):
             metrics.removeclient(name=name, ip=addr[0])
+        
         if sock:
             sock.close()
 
