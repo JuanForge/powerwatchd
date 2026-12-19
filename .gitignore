@@ -1,3 +1,5 @@
+dev/
+
 libbuzzer_iopl.so
 .venv*
 venv*

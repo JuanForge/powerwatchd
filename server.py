@@ -7,6 +7,7 @@ import time
 import traceback
 
 from src import prometheus
+from src.notification.client import main as notification_client
 from src.protocol import client as nt_client
 from src.protocol import types_nt as types
 from version import __version__
@@ -76,7 +77,8 @@ def client(
     sock: socket.socket,
     addr: tuple[str, int]|tuple[str, int, int, int],
     metrics: prometheus.session,
-    ups: UPS
+    ups: UPS,
+    notification: notification_client
 ) -> None:
     LastStatus: str = ""
     timeoutNoPing = 10
@@ -114,17 +116,34 @@ def client(
                     # pyrefly: ignore[bad-assignment]
                     LastStatus = data["ups.status"]
                     
-                    # pyrefly: ignore[not-iterable]
-                    if "OB" in data["ups.status"]:
-                        status = False
-                    else:
-                        status = True
-                    
-                    session.UPS(
-                        status=status,
-                        # pyrefly: ignore[bad-argument-type]
-                        battery_charge=data["battery.charge"]
-                    )
+                    # le normalement ici le bloc : start ... end
+                
+                # start bloc
+                
+                # pyrefly: ignore[not-iterable]
+                if "OB" in data["ups.status"]:
+                    status = False
+                else:
+                    status = True
+                
+                # 4 saut de lignes supprimer sur le bas +5,
+                # envois les infos sans demander un changement,
+                # devrais aussi réduire les plantages sur basse charge,
+                # essayer de voir pour réduire le débit résseau: sans le bloc il envois plus souvent les infos
+                #  le client fais sa demande tout les 4s donc on revois les info sur ce temps a la place d'un style Event,
+                # 85fc9fc6c2dc7c2a08fbda789c2e468434391ea4 contient le changement qui sont merdeux
+                # -- bas --
+                session.UPS(
+                    status=status,
+                    # pyrefly: ignore[bad-argument-type]
+                    battery_charge=data["battery.charge"]
+                )
+                
+                # end bloc
+                
+                
+                notification.send(int(data["battery.charge"]), status)
+                
             except TimeoutError:
                 if time.monotonic() - start_time_ping > timeoutNoPing:
                     return
@@ -253,6 +272,30 @@ if __name__ == "__main__":
         help="Port of the backend to connect to.",
         default=3493
     )
+    parser.add_argument(
+        "--notification-backend",
+        choices=["telegram"],
+        default=None,
+        help="Event Notification Backend."
+    )
+    parser.add_argument(
+        "--notification-chat",
+        type=str,
+        default=None,
+        help="Chat Variable."
+    )
+    parser.add_argument(
+        "--notification-token",
+        type=str,
+        default=None,
+        help="Token Variable."
+    )
+    parser.add_argument(
+        "--notification-off-time",
+        type=int,
+        default=120,
+        help="Time interval in seconds between notifications when the UPS is offline."
+    )
     # parser.add_argument(
     #     "--simulate-power-outage",
     #     action="store_true",
@@ -271,6 +314,14 @@ if __name__ == "__main__":
     if args.version:
         print(f"version : {__version__}")
         sys.exit(0)
+    
+    notification = notification_client(
+        backend=args.notification_backend,
+        token=args.notification_token,
+        chat=args.notification_chat,
+        time_off=args.notification.off.time
+    )
+    notification.send(100, True, "Server started", False)
     
     # if any([args.simulate_profile]): # args.simulate_power_outage, args.battery_drain_rate
     #     print("\033[38;5;208m[WARNING]\033[0m [TEST MODE] Application started in simulation mode. This instance is NOT intended for production use.\033[0m")
@@ -309,7 +360,7 @@ if __name__ == "__main__":
             try:
                 conn, addr = sock.accept()
                 if args.max_clients is None or len(threads) <= args.max_clients:
-                    thread = threading.Thread(target=client, args=(metrics, conn, addr, ups), daemon=True)
+                    thread = threading.Thread(target=client, args=(metrics, conn, addr, ups, notification), daemon=True)
                     thread.start()
                     threads.append(thread)
                     

@@ -1,0 +1,83 @@
+import json
+import threading
+import time
+import traceback
+from typing import Literal
+
+
+class main:
+    def __init__(self, backend: Literal["telegram"] | None, token: str, chat: str, time_off: int) -> None:
+        if backend is None:
+            # pyrefly: ignore[implicit-any-attribute]
+            self.backend = None
+        
+        elif backend == "telegram":
+            from src.notification.backends.telegram import main
+            self.backend = main(
+                chat=chat,
+                token=token
+            )
+        
+        else:
+            raise ValueError("invalid notification backend")
+        
+        self.ups_status_lock = threading.RLock()
+        self.ups_status_old: bool|None = None
+        self.ups_status_false_time = 0.0
+        self.time_off = time_off
+    
+    def _thread(self, message: str) -> str|None:
+        try:
+            return self.backend.event(
+                message=message
+            ) if self.backend else ""
+        except Exception:
+            print(traceback.format_exc())
+            raise
+    
+    def send(self, percent: int, status: bool, message: str = "", fork: bool = True) -> None:
+        requit_update = False
+        
+        with self.ups_status_lock:
+            if status is True:
+                if self.ups_status_old is not True:
+                    # Premier retour secteur
+                    requit_update = True
+            
+            else:
+                if self.ups_status_old is not False:
+                    # Premier exit secteur
+                    requit_update = True
+                
+                elif self.time_off < (time.monotonic() - self.ups_status_false_time):
+                    self.ups_status_false_time = time.monotonic()
+                    requit_update = True
+            
+            self.ups_status_old = status
+        
+        if requit_update:
+            message = (
+                f"""
+                ```json
+                {
+                    json.dumps(
+                        {
+                            "status": status,
+                            "percent": percent
+                        },
+                        indent=4
+                    )
+                }
+                ```
+                {message}
+                """
+            )
+            
+            if fork:
+                threading.Thread(
+                    target=self._thread,
+                    args=(message,),
+                    daemon=True
+                )
+            else:
+                self._thread(message)
