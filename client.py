@@ -195,9 +195,6 @@ if __name__ == "__main__":
         print(f"version : {__version__}")
         sys.exit(0)
     
-    if not args.no_beep_lib:
-        from src import buzzer
-    
     JSON.beep = args.no_beep
     name = args.name
     
