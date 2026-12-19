@@ -9,3 +9,6 @@ nut2==2.1.1
 prometheus-client==0.25.0
 
 pydantic==2.14.4
+
+# notification - telegram
+requests

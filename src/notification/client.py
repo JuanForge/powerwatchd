@@ -23,7 +23,7 @@ class main:
         
         self.ups_status_lock = threading.RLock()
         self.ups_status_old: bool|None = None
-        self.ups_status_false_time = 0.0
+        self.ups_status_false_time = time.monotonic()
         self.time_off = time_off
     
     def _thread(self, message: str) -> str|None:
