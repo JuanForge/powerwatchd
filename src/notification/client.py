@@ -1,4 +1,3 @@
-import json
 import threading
 import time
 import traceback
@@ -82,18 +81,7 @@ class main:
             self.ups_status_old = status
         
         if requit_update:
-            message = (
-                f"""```json
-                {
-                    json.dumps(
-                        {
-                            "status": status,
-                            "percent": percent
-                        },
-                        indent=4
-                    )
-                }
-                ```
-                {message}"""
-            )
+            red = "🔴 ( false )"
+            green = "🟢 ( true )"
+            message = f"Status: {green if status else red}\nPercent: {percent}\n{message}"
             self._send(message, fork=fork)
