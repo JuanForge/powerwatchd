@@ -27,6 +27,7 @@ class main:
         self.time_off = time_off
         self.lock = threading.RLock()
         self.interval = 1.0
+        self.prefix = "[notification]:"
     
     def _thread(self, message: str, _interval: float|None = None) -> str|None:
         if not _interval is None:
@@ -40,7 +41,9 @@ class main:
                     message=message
                 ) if self.backend else ""
             except Exception:
-                print(traceback.format_exc())
+                lines = traceback.format_exc().splitlines()
+                formatted = [f"{self.prefix} {line}" for line in lines]
+                print("\n".join(formatted))
                 raise
             finally:
                 time.sleep(interval)
