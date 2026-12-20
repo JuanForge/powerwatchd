@@ -104,18 +104,14 @@ def client(
         
         session._session.send({"type": "handshake_ack"})
         
-        # ID = secrets.token_hex(20)
-        
         while True:
             metrics.addclient(name=name, ip=addr[0], time=int(time.monotonic() - start_time_connect))
             try:
                 data = session.recv()
-                metrics.recv_pkts()
                 
                 start_time_ping = time.monotonic()
                 
                 if isinstance(data, types.ping):
-                    metrics.sent_pkts()
                     session.pong()
                 
                 data = ups.status()
@@ -141,7 +137,7 @@ def client(
                 #  le client fais sa demande tout les 4s donc on revois les info sur ce temps a la place d'un style Event,
                 # 85fc9fc6c2dc7c2a08fbda789c2e468434391ea4 contient le changement qui sont merdeux
                 # -- bas --
-                metrics.sent_pkts()  # new
+                
                 session.UPS(
                     status=status,
                     battery_charge=int(data["battery.charge"])
@@ -151,6 +147,22 @@ def client(
                 
                 
                 notification.send(int(data["battery.charge"]), status)
+                
+                pkts, size = session._session.get_total_sent()
+                metrics.sent_size(
+                    size
+                )
+                metrics.sent_pkts(
+                    pkts
+                )
+                
+                pkts, size = session._session.get_total_recv()
+                metrics.recv_size(
+                    size
+                )
+                metrics.recv_pkts(
+                    pkts
+                )
                 
             except TimeoutError:
                 if time.monotonic() - start_time_ping > timeoutNoPing:

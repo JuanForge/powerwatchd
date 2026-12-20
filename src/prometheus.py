@@ -24,20 +24,37 @@ class session:
         
         self.metrics_network_packets_total = Counter(
             "network_packets_total",
-            "Total network packets protocol",
+            "Total protocol packets",
+            ["direction"],
+            registry=self.registry
+        )
+        self.metrics_network_size_total = Counter(
+            "network_size_total",
+            "Total protocol bytes",
             ["direction"],
             registry=self.registry
         )
     
-    def sent_pkts(self) -> None:
+    def sent_pkts(self, i: int = 1) -> None:
         self.metrics_network_packets_total.labels(
             direction="sent"
-        ).inc()
+        )._value.set(i)
     
-    def recv_pkts(self) -> None:
+    def recv_pkts(self, i: int = 1) -> None:
         self.metrics_network_packets_total.labels(
             direction="received"
-        ).inc()
+        )._value.set(i)
+    
+    def sent_size(self, i: int = 1) -> None:
+        self.metrics_network_size_total.labels(
+            direction="sent"
+        )._value.set(i)
+    
+    def recv_size(self, i: int = 1) -> None:
+        self.metrics_network_size_total.labels(
+            direction="received"
+        )._value.set(i)
+    
     
     def _set_value(self, key: str, value: str|float) -> None:
         name = key.replace(".", "_")
