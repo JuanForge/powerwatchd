@@ -86,7 +86,7 @@ def client(
     timeoutNoPing = 10
     start_time_connect = time.monotonic()
     
-    name = None
+    name: str|None = None
     try:
         sock.settimeout(1)
         session = nt_client.server(sock)
@@ -161,7 +161,8 @@ def client(
     except:  # noqa: E722
         print(traceback.format_exc())
     finally:
-        notification.send_msg(f"logout: {name}")
+        if name:
+            notification.send_msg(f"logout: {name}")
         
         if (type(name) == str):
             metrics.removeclient(name=name, ip=addr[0])
