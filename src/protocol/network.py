@@ -14,17 +14,48 @@ class errors:
     class PeerClosed(Exception): pass
 
 class network:
-    def __init__(self, sock: socket.socket, maxSizeBuffer: int = int(0.5 * 1024 *1024)): # 0.5 MB # 0.5 * 1024 *1024
+    def __init__(
+        self,
+        sock: socket.socket,
+        maxSizeBuffer: int = int(0.5 * 1024 *1024)
+    ) -> None: # 0.5 MB # 0.5 * 1024 *1024
         """
         32bits
         """
         self.sock = sock
         self.debug = False
         self.buffer = b""
-        self.lock = threading.RLock() # RLock # Lock
+        
         self.lockRecv = threading.RLock()
         self.lockSend = threading.RLock()
+        
         self.maxSizeBuffer = maxSizeBuffer
+        
+        self.info_total_sent_pkts = 0
+        self.info_total_recv_pkts = 0
+        
+        self.info_total_sent_size = 0
+        self.info_total_recv_size = 0
+    
+    def get_total_sent(self) -> tuple[int, int]:
+        """
+        return sum(< pkts >, < size >)
+        """
+        with self.lockSend:
+            return (
+                self.info_total_sent_pkts,
+                self.info_total_sent_size
+            )
+    
+    def get_total_recv(self) -> tuple[int, int]:
+        """
+        return sum(< pkts >, < size >)
+        """
+        with self.lockRecv:
+            return (
+                self.info_total_recv_pkts,
+                self.info_total_recv_size
+            )
     
     def _encodeInt(self, value: int) -> bytes: # I == 4 Go # 4 bytes
         return struct.pack("!I", value)
@@ -36,20 +67,36 @@ class network:
     def _send(self, obj: dict):
         if self.debug:
             print(f"Sending: {str(obj)[:256]}")
-        ID = secrets.token_hex(8)
-        payload = {"data": obj, "id": ID, "datetime": datetime.datetime.now(datetime.UTC)}  # received
+        
+        payload = {
+            "data": obj,
+            "id": secrets.token_hex(8),
+            "datetime": datetime.datetime.now(datetime.UTC)
+        }
+        # received
+        
         payload = cbor2.dumps(payload)
-        #print(f"Payload size: {len(payload)} bytes")
+        
         size = self._encodeInt(len(payload))
+        
+        buffer = size + payload
+        buffer_len = len(buffer)
+        
         with self.lockSend:
-            self.sock.sendall(size + payload) # msgpack.packb(data)
+            self.info_total_sent_size += buffer_len
+            self.info_total_sent_pkts += 1
+            
+            self.sock.sendall(buffer) # msgpack.packb(data)
     
     def _recvall(self, size: int) -> bytes:
         with self.lockRecv:
-            while len(self.buffer) < size:
+            while len(self.buffer) < size: # buffer global inutile, cette fais deja tous
                 data = self.sock.recv(size - len(self.buffer))
+                
                 if not data:
-                    raise errors.PeerClosed("recv 0 bytes")
+                    raise errors.PeerClosed(f"recv {len(data)} bytes")
+                
+                self.info_total_recv_size += len(data)
                 
                 self.buffer += data
             
@@ -62,12 +109,20 @@ class network:
     def _recv(self) -> dict:
         if self.debug:
             print("Waiting to receive data...")
+        
         dataSize = self._decodeInt(self._recvall(4))
+        
         if dataSize > self.maxSizeBuffer:
-            raise errors.BlockSizeTooLarge(f"71 : BUFFER OVERFLOW : data size > maxSizeBuffer, received size_data: {dataSize}, maxSizeBuffer: {self.maxSizeBuffer}")
+            raise errors.BlockSizeTooLarge(f"BUFFER OVERFLOW: received size: {dataSize}, Size Buffer: {self.maxSizeBuffer}")
+        
         dataRaw = self._recvall(dataSize)
+        
         # pyrefly: ignore[implicit-any-type-argument]
         entry: dict = cbor2.loads(dataRaw)
+        
+        with self.lockRecv:
+            self.info_total_recv_pkts += 1
+        
         return entry["data"]
     
     def recv(self):
