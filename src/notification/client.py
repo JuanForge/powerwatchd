@@ -91,7 +91,7 @@ class main:
             self.ups_status_old = status
         
         if requit_update:
-            red = "🔴 ( false )"
-            green = "🟢 ( true )"
+            red = "🔴 [ false ]"
+            green = "🟢 [ true ]"
             message = f"Status: {green if status else red}\nPercent: {percent}\n{message}"
             self._send(message, fork=fork)
