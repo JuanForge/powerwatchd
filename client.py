@@ -10,6 +10,7 @@ from pathlib import Path
 
 from pydbus import SystemBus
 
+import src.protocol.network
 from src import config_client as config
 from src import systemd
 from src.protocol import client as nt_client
@@ -276,15 +277,23 @@ if __name__ == "__main__":
                 
                 elif isinstance(data, types.pong):
                     pass
+                
             except TimeoutError:
                 if time.monotonic() - last_frame > 10:
                     raise RuntimeError("no complete frame for >10s")
-                # continue
-        else:  # noqa: PLW0120
-            raise RuntimeError("keepalive thread is dead")
-    except KeyboardInterrupt: pass
-    except Exception:  # noqa: BLE001
+        
+        raise RuntimeError("keepalive thread is dead")
+        
+    except KeyboardInterrupt:
+        pass
+    
+    except src.protocol.network.errors.PeerClosed as e:
+        print(f"{type(e).__module__}.{type(e).__qualname__}: {e}")
+    
+    except Exception:
         print(traceback.format_exc())
+        raise
+    
     finally:
         # with open("session.client.json", "w", encoding="utf-8") as file:
         #     file.write(json.dumps(app.save(), indent=4))

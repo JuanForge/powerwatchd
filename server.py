@@ -6,6 +6,7 @@ import threading
 import time
 import traceback
 
+import src.protocol.network
 import src.ups.errors
 from src import prometheus
 from src.notification.client import main as notification_client
@@ -158,7 +159,9 @@ def client(
                     continue
     except src.ups.errors.BackendDeadError:
         exit.set()
-    except:  # noqa: E722
+    except src.protocol.network.errors.PeerClosed as e:
+        print(f"{type(e).__module__}.{type(e).__qualname__}: {e}")
+    except Exception:  # noqa: BLE001
         print(traceback.format_exc())
     finally:
         if name:
