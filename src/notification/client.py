@@ -28,7 +28,12 @@ class main:
         self.interval = 1.0
         self.prefix = "[notification]:"
     
-    def _thread(self, message: str, _interval: float|None = None) -> str|None:
+    def _thread(
+        self,
+        message: str,
+        _interval: float|None = None,
+        use_raise: bool = False
+    ) -> str|None:
         if not _interval is None:
             interval = _interval
         else:
@@ -43,7 +48,8 @@ class main:
                 lines = traceback.format_exc().splitlines()
                 formatted = [f"{self.prefix} {line}" for line in lines]
                 print("\n".join(formatted))
-                raise
+                if use_raise:
+                    raise
             finally:
                 time.sleep(interval)
     
@@ -55,7 +61,7 @@ class main:
                 daemon=True
             ).start()
         else:
-            self._thread(content, _interval=0.0)
+            self._thread(content, _interval=0.0, use_raise=True)
     
     def send_msg(self, content: str, fork: bool = True):
         self._send(content, fork=fork)
