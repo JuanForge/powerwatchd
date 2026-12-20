@@ -11,6 +11,7 @@ import cbor2
 class errors:
     class BlockSizeTooLarge(Exception): pass
     class BlockSizeTooLargeOnStream(Exception): pass
+    class PeerClosed(Exception): pass
 
 class network:
     def __init__(self, sock: socket.socket, maxSizeBuffer: int = int(0.5 * 1024 *1024)): # 0.5 MB # 0.5 * 1024 *1024
@@ -48,7 +49,7 @@ class network:
             while len(self.buffer) < size:
                 data = self.sock.recv(size - len(self.buffer))
                 if not data:
-                    raise RuntimeError("PKG socket : ERROR : data size == 0")
+                    raise errors.PeerClosed("recv 0 bytes")
                 
                 self.buffer += data
             
