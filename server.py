@@ -88,7 +88,7 @@ def client(
     
     name = None
     try:
-        sock.settimeout(0.5)
+        sock.settimeout(1)
         session = nt_client.server(sock)
         
         start_time_ping = time.monotonic()
