@@ -31,31 +31,60 @@ class network:
         
         self.maxSizeBuffer = maxSizeBuffer
         
-        self.info_total_sent_pkts = 0
-        self.info_total_recv_pkts = 0
+        self.total_sent_pkts = 0
+        self.total_sent_pkts_index = 0
         
-        self.info_total_sent_size = 0
-        self.info_total_recv_size = 0
+        self.total_recv_pkts = 0
+        self.total_recv_pkts_index = 0
+        
+        
+        self.total_sent_bytes = 0
+        self.total_sent_bytes_index = 0
+        
+        self.total_recv_bytes = 0
+        self.total_recv_bytes_index = 0
     
     def get_total_sent(self) -> tuple[int, int]:
         """
-        return sum(< pkts >, < size >)
+        return sum(< pkts >, < bytes >)
         """
         with self.lockSend:
             return (
-                self.info_total_sent_pkts,
-                self.info_total_sent_size
+                self.total_sent_pkts,
+                self.total_sent_bytes
             )
     
     def get_total_recv(self) -> tuple[int, int]:
         """
-        return sum(< pkts >, < size >)
+        return sum(< pkts >, < bytes >)
         """
         with self.lockRecv:
             return (
-                self.info_total_recv_pkts,
-                self.info_total_recv_size
+                self.total_recv_pkts,
+                self.total_recv_bytes
             )
+    
+    def take_sent_delta(self) -> tuple[int, int]:
+        "return delta(< pkts >, < bytes >)"
+        with self.lockSend:
+            _pkts = self.total_sent_pkts - self.total_sent_pkts_index
+            self.total_sent_pkts_index += _pkts
+            
+            _bytes = self.total_sent_bytes - self.total_sent_bytes_index
+            self.total_sent_bytes_index += _bytes
+            
+            return (_pkts, _bytes)
+    
+    def take_recv_delta(self) -> tuple[int, int]:
+        "return delta(< pkts >, < bytes >)"
+        with self.lockRecv:
+            _pkts = self.total_recv_pkts - self.total_recv_pkts_index
+            self.total_recv_pkts_index += _pkts
+            
+            _bytes = self.total_recv_bytes - self.total_recv_bytes_index
+            self.total_recv_bytes_index += _bytes
+            
+            return (_pkts, _bytes)
     
     def _encodeInt(self, value: int) -> bytes: # I == 4 Go # 4 bytes
         return struct.pack("!I", value)
@@ -83,8 +112,8 @@ class network:
         buffer_len = len(buffer)
         
         with self.lockSend:
-            self.info_total_sent_size += buffer_len
-            self.info_total_sent_pkts += 1
+            self.total_sent_bytes += buffer_len
+            self.total_sent_pkts += 1
             
             self.sock.sendall(buffer) # msgpack.packb(data)
     
@@ -96,7 +125,7 @@ class network:
                 if not data:
                     raise errors.PeerClosed(f"recv {len(data)} bytes")
                 
-                self.info_total_recv_size += len(data)
+                self.total_recv_bytes += len(data)
                 
                 self.buffer += data
             
@@ -121,7 +150,7 @@ class network:
         entry: dict = cbor2.loads(dataRaw)
         
         with self.lockRecv:
-            self.info_total_recv_pkts += 1
+            self.total_recv_pkts += 1
         
         return entry["data"]
     

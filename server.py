@@ -148,20 +148,20 @@ def client(
                 
                 notification.send(int(data["battery.charge"]), status)
                 
-                pkts, size = session._session.get_total_sent()
-                metrics.sent_size(
-                    size
-                )
+                pkts, _bytes = session._session.take_sent_delta()
                 metrics.sent_pkts(
                     pkts
                 )
-                
-                pkts, size = session._session.get_total_recv()
-                metrics.recv_size(
-                    size
+                metrics.sent_bytes(
+                    _bytes
                 )
+                
+                pkts, _bytes = session._session.take_recv_delta()
                 metrics.recv_pkts(
                     pkts
+                )
+                metrics.recv_bytes(
+                    _bytes
                 )
                 
             except TimeoutError:
