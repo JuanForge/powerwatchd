@@ -14,7 +14,6 @@ class main:
             f"https://api.telegram.org/bot{self.token}/sendMessage",
             json={
                 "chat_id": self.chat,
-                "parse_mode": "MarkdownV2",
                 "text": message
             },
             timeout=self.timeout
