@@ -61,24 +61,25 @@ def audio(STOP: threading.Event):
     while not STOP.wait(8):
         buzzer.beep(2000, 500)
 
-def _flush():
+def _flush(x: str = ""):
+    if x: print(x)
     sys.stdout.flush()
     sys.stderr.flush()
 
 def shutdown():
     # // time.sleep(2)
-    _flush()
+    _flush("shutdown via SystemBus")
     try:
         login1 = SystemBus().get(".login1")
         login1.PowerOff(False)
     except Exception:  # noqa: BLE001
         print(traceback.format_exc())
-        _flush()
+        _flush("shutdown via systemctl")
         try:
             subprocess.run(["systemctl", "poweroff"], timeout=10, check=True)
         except Exception:  # noqa: BLE001
             print(traceback.format_exc())
-            _flush()
+            _flush("shutdown via sysrq-trigger")
             os.system("sync; echo o > /proc/sysrq-trigger")
     finally:
         os._exit(74)
