@@ -45,7 +45,11 @@ class main:
                     message=message
                 ) if self.backend else ""
             except Exception:
-                lines = traceback.format_exc().splitlines()
+                error = (
+                    self.backend.error if hasattr(self.backend, "error") else ""
+                )
+                
+                lines = f"{traceback.format_exc()}\n{error}".splitlines()
                 formatted = [f"{self.prefix} {line}" for line in lines]
                 print("\n".join(formatted))
                 if use_raise:
