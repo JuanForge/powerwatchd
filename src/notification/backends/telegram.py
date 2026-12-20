@@ -6,6 +6,8 @@ class main:
         self.token = token
         self.chat = chat
         self.timeout: int = 5
+        
+        self.error = ""
     
     def event(self, message: str) -> str:
         response = requests.post(
@@ -17,6 +19,9 @@ class main:
             },
             timeout=self.timeout
         )
+        
+        if not response.ok:
+            self.error = response.text
         
         response.raise_for_status()
         
