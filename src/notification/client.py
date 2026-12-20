@@ -25,15 +25,25 @@ class main:
         self.ups_status_old: bool|None = None
         self.ups_status_false_time = time.monotonic()
         self.time_off = time_off
+        self.lock = threading.RLock()
+        self.interval = 1.0
     
-    def _thread(self, message: str) -> str|None:
-        try:
-            return self.backend.event(
-                message=message
-            ) if self.backend else ""
-        except Exception:
-            print(traceback.format_exc())
-            raise
+    def _thread(self, message: str, _interval: float|None = None) -> str|None:
+        if not _interval is None:
+            interval = _interval
+        else:
+            interval = self.interval
+        
+        with self.lock:
+            try:
+                return self.backend.event(
+                    message=message
+                ) if self.backend else ""
+            except Exception:
+                print(traceback.format_exc())
+                raise
+            finally:
+                time.sleep(interval)
     
     def _send(self, content: str, fork: bool):
         if fork:
@@ -43,7 +53,7 @@ class main:
                 daemon=True
             ).start()
         else:
-            self._thread(content)
+            self._thread(content, _interval=0.0)
     
     def send_msg(self, content: str, fork: bool = True):
         self._send(content, fork=fork)
