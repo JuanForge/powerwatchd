@@ -28,8 +28,8 @@ class session:
             ["direction"],
             registry=self.registry
         )
-        self.metrics_network_size_total = Counter(
-            "network_size_total",
+        self.metrics_network_bytes_total = Counter(
+            "network_bytes_total",
             "Total protocol bytes",
             ["direction"],
             registry=self.registry
@@ -38,22 +38,22 @@ class session:
     def sent_pkts(self, i: int = 1) -> None:
         self.metrics_network_packets_total.labels(
             direction="sent"
-        )._value.set(i)
+        ).inc(i)
     
     def recv_pkts(self, i: int = 1) -> None:
         self.metrics_network_packets_total.labels(
             direction="received"
-        )._value.set(i)
+        ).inc(i)
     
-    def sent_size(self, i: int = 1) -> None:
-        self.metrics_network_size_total.labels(
+    def sent_bytes(self, i: int = 1) -> None:
+        self.metrics_network_bytes_total.labels(
             direction="sent"
-        )._value.set(i)
+        ).inc(i)
     
-    def recv_size(self, i: int = 1) -> None:
-        self.metrics_network_size_total.labels(
+    def recv_bytes(self, i: int = 1) -> None:
+        self.metrics_network_bytes_total.labels(
             direction="received"
-        )._value.set(i)
+        ).inc(i)
     
     
     def _set_value(self, key: str, value: str|float) -> None:
