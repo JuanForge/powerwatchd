@@ -218,10 +218,9 @@ if __name__ == "__main__":
         print(f"version : {__version__}")
         sys.exit(0)
     
-    JSON.beep = args.no_beep
     name = args.name
     
-    app = main(JSON, beep=JSON.beep)
+    app = main(JSON, beep=args.no_beep)
     sock = None
     try:
         i = 0
