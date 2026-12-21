@@ -220,10 +220,10 @@ if __name__ == "__main__":
     
     parser.add_argument(
         "--ups-backend",
-        type=int,
+        type=str,
         help="UPS backend ID.",
-        choices=[0, 1, 2],
-        default=2
+        choices=["0", "1", "2"],
+        default="2"
     )
     
     parser.add_argument(
