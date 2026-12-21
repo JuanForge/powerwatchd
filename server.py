@@ -8,22 +8,21 @@ import traceback
 
 import src.protocol.network
 import src.ups.errors
+import src.ups.types
 from src import prometheus
 from src.notification.client import main as notification_client
 from src.protocol import client as nt_client
 from src.protocol import types_nt as types
+from src.ups import client as ups_client
 from version import __version__
 
 
 class UPS:
-    class backend_ConnectionRefusedError(Exception): pass
+    # class backend_ConnectionRefusedError(Exception): pass
     def __init__(
         self,
         cacheTime: float,
-        backend: int,
-        ups_name: str,
-        ups_host: str = "",
-        ups_port: int|None = None,
+        backend: ups_client.session,
         debug: bool = False
     ) -> None:
         self.lock = threading.Lock()
@@ -31,36 +30,13 @@ class UPS:
         self.timelifecache: float = cacheTime
         self.debug = debug
         
-        try:
-            kwargs: dict[str, str|int] = {
-                "ups_name": ups_name,
-                "host": ups_host
-            }
-            if not ups_port is None:
-                kwargs["port"] = ups_port
-            
-            if backend == 0:
-                from src.ups import backend0
-                # pyrefly: ignore[bad-argument-type]
-                self.backend = backend0.session(**kwargs)
-            elif backend == 1:
-                from src.ups import backend1
-                # pyrefly: ignore[bad-argument-type]
-                self.backend = backend1.session(**kwargs)
-            elif backend == 2:
-                from src.ups import backend2
-                # pyrefly: ignore[bad-argument-type]
-                self.backend = backend2.session(**kwargs)
-            else:
-                raise RuntimeError("Invalid backend number.")
-        except ConnectionRefusedError:
-            raise self.backend_ConnectionRefusedError(traceback.format_exc())
+        self.backend = backend
     
     def setTimeLifeCache(self, x: float):
         with self.lock:
             self.timelifecache = x
     
-    def status(self) -> dict[str, str|int]:
+    def status(self) -> src.ups.types.Status:
         with self.lock:
             if self.cache.get("time", 0) < time.monotonic() - self.timelifecache:
                 start_time = time.monotonic()
@@ -83,7 +59,6 @@ def client(
     notification: notification_client,
     exit: threading.Event
 ) -> None:
-    LastStatus: str = ""
     timeoutNoPing = 10
     start_time_connect = time.monotonic()
     
@@ -114,21 +89,7 @@ def client(
                 if isinstance(data, types.ping):
                     session.pong()
                 
-                data = ups.status()
-                
-                if data["ups.status"] != LastStatus:
-                    # pyrefly: ignore[bad-assignment]
-                    LastStatus = data["ups.status"]
-                    
-                    # le normalement ici le bloc : start ... end
-                
-                # start bloc
-                
-                # pyrefly: ignore[not-iterable]
-                if "OB" in data["ups.status"]:
-                    status = False
-                else:
-                    status = True
+                data_ups = ups.status()
                 
                 # 4 saut de lignes supprimer sur le bas +5,
                 # envois les infos sans demander un changement,
@@ -139,14 +100,14 @@ def client(
                 # -- bas --
                 
                 session.UPS(
-                    status=status,
-                    battery_charge=int(data["battery.charge"])
+                    status=data_ups.status,
+                    battery_charge=data_ups.battery_charge
                 )
                 
                 # end bloc
                 
                 
-                notification.send(int(data["battery.charge"]), status)
+                notification.send(data_ups.battery_charge, data_ups.status)
                 
                 pkts, _bytes = session._session.take_sent_delta()
                 metrics.sent_pkts(
@@ -207,7 +168,7 @@ def prometheus_thread(metrics: prometheus.session, host: str, port: int, ups: UP
                     data += chunk
                 else:
                     # pyrefly: ignore[bad-argument-type]
-                    metrics.update(ups.status())
+                    metrics.update(ups.status().raw)
                     conn.sendall(metrics._dumps())
             except Exception:  # noqa: BLE001
                 print(traceback.format_exc())
@@ -376,11 +337,13 @@ if __name__ == "__main__":
     try:
         ups = UPS(
             cacheTime=args.ups_cache_time,
-            backend=args.ups_backend,
-            ups_name=args.ups_name,
-            debug=args.debug,
-            ups_host=args.ups_backend_host,
-            ups_port=args.ups_backend_port
+            backend=ups_client.session(
+                backend=args.ups_backend,
+                host=args.ups_backend_host,
+                port=args.ups_backend_port,
+                name=args.ups_name
+            ),
+            debug=args.debug
         )
         
         if args.prometheus:
@@ -434,7 +397,5 @@ if __name__ == "__main__":
         print("exit !")
     except KeyboardInterrupt:
         pass
-    except UPS.backend_ConnectionRefusedError as e:
-        print(f"{e}\nError connecting to the UPS backend.")
     except Exception:  # noqa: BLE001
         print(traceback.format_exc())
