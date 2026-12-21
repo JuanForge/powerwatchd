@@ -2,6 +2,7 @@ import socket
 import traceback
 from typing import Any
 
+import src.ups.types
 from src.ups import errors
 
 
@@ -19,7 +20,7 @@ class session:
                 d[parts[2]] = parts[3][1:-1]
         return d
     
-    def status(self) -> dict[Any, Any]:
+    def _status(self) -> dict[Any, Any]:
         "raise with errors.BackendDeadError"
         try:
             self.sock.sendall(f"LIST VAR {self.ups_name}\n".encode("utf-8"))  # noqa: UP012
@@ -34,6 +35,15 @@ class session:
         except errors.BackendDeadError: raise
         except Exception:  # noqa: BLE001
             raise errors.BackendDeadError(traceback.format_exc())
+    
+    def status(self) -> src.ups.types.Status:
+        _raw = self._status()
+        
+        return src.ups.types.Status(
+            status="OB" not in _raw["ups.status"],
+            battery_charge=int(float(_raw["battery.charge"])),
+            raw=_raw
+        )
     
     def close(self):
         self.sock.close()
