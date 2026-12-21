@@ -34,6 +34,5 @@ class OnBattery(StrictModel):
 
 class Config(StrictModel):
     schemaVersion: Literal["schema:0.0.1"]
-    beep: bool
     offlineServer: OfflineServer
     OnBattery: OnBattery
