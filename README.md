@@ -31,6 +31,7 @@ Key Features:
 
 > Tasks without a defined percentage are assigned a value of 100%.
 
+> > The service must run on the host as root; root privileges are required for beeper access, systemd control, and shutdown operations.
 
 ## Features
 
