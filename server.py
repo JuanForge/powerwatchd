@@ -57,14 +57,15 @@ def client(
     metrics: prometheus.session,
     ups: UPS,
     notification: notification_client,
-    exit: threading.Event
+    exit: threading.Event,
+    socket_timeout: float,
+    keepalive_timeout: float
 ) -> None:
-    timeoutNoPing = 10
     start_time_connect = time.monotonic()
     
     name: str|None = None
     try:
-        sock.settimeout(1)
+        sock.settimeout(socket_timeout)
         session = nt_client.server(sock)
         
         start_time_ping = time.monotonic()
@@ -126,10 +127,11 @@ def client(
                 )
                 
             except TimeoutError:
-                if time.monotonic() - start_time_ping > timeoutNoPing:
+                if time.monotonic() - start_time_ping > keepalive_timeout:
+                    sys.stderr.write("client: keepalive timeout\n")
                     return
-                else:
-                    continue
+                # else:
+                #     continue
     except src.ups.errors.BackendDeadError:
         exit.set()
     except src.protocol.network.errors.PeerClosed as e:
@@ -290,6 +292,20 @@ if __name__ == "__main__":
         default=240,
         help="Time interval in seconds between notifications when the UPS is offline."
     )
+    parser.add_argument(
+        "--keepalive-timeout",
+        type=float,
+        default=10.0,
+        metavar="SECONDS",
+        help="Consider a client dead if no data is received within this time."
+    )
+    parser.add_argument(
+        "--socket-timeout",
+        type=float,
+        default=1.0,
+        metavar="SECONDS",
+        help="Timeout set on the client socket (avoid changing this value)."
+    )
     # parser.add_argument(
     #     "--simulate-power-outage",
     #     action="store_true",
@@ -374,7 +390,16 @@ if __name__ == "__main__":
                     
                     thread = threading.Thread(
                         target=client,
-                        args=(conn, addr, metrics, ups, notification, exit),
+                        args=(
+                            conn,
+                            addr,
+                            metrics,
+                            ups,
+                            notification,
+                            exit,
+                            args.socket_timeout,
+                            args.keepalive_timeout
+                        ),
                         daemon=True
                     )
                     
