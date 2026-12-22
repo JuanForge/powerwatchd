@@ -24,7 +24,7 @@ if ifbuzzer:
 
 def keepalive(
     session: nt_client.client,
-    Event: threading.Event,
+    keepalive_exit: threading.Event,
     ping_interval: float
 ) -> None:
     try:
@@ -38,7 +38,7 @@ def keepalive(
         ]
         sys.stderr.write("\n".join(formatted) + "\n")
     finally:
-        Event.set()
+        keepalive_exit.set()
 
 def AntiBoucle(tasks: list[config.StopTask]):
     seen = set()
@@ -282,12 +282,13 @@ if __name__ == "__main__":
         
         session._sock.settimeout(args.socket_timeout)
         
-        keepalive_thread_Event = threading.Event()
+        keepalive_exit = threading.Event()
+        
         keepalive_thread = threading.Thread(
             target=keepalive,
             args=(
                 session,
-                keepalive_thread_Event,
+                keepalive_exit,
                 args.ping_interval
             ),
             daemon=True
@@ -296,7 +297,7 @@ if __name__ == "__main__":
         
         last_frame = time.monotonic()
         
-        while not keepalive_thread_Event.is_set():
+        while not keepalive_exit.is_set():
             try:
                 data = session.recv()
                 last_frame = time.monotonic()
