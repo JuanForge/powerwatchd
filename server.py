@@ -18,7 +18,6 @@ from version import __version__
 
 
 class UPS:
-    # class backend_ConnectionRefusedError(Exception): pass
     def __init__(
         self,
         cacheTime: float,
@@ -330,7 +329,16 @@ if __name__ == "__main__":
     )
     
     if args.prometheus:
-        threading.Thread(target=prometheus_thread, args=(metrics, args.host, args.prometheus_port, ups), daemon=True).start()
+        threading.Thread(
+            target=prometheus_thread,
+            args=(
+                metrics,
+                args.host,
+                args.prometheus_port,
+                ups
+            ),
+            daemon=True
+        ).start()
     
     sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
