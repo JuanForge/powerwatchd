@@ -22,11 +22,15 @@ ifbuzzer = True
 if ifbuzzer:
     from src import buzzer
 
-def keepalive(session: nt_client.client, Event: threading.Event):
+def keepalive(
+    session: nt_client.client,
+    Event: threading.Event,
+    ping_interval: float
+) -> None:
     try:
         while True:
             session.ping()
-            time.sleep(4)
+            time.sleep(ping_interval)
     except:  # noqa: E722
         formatted = [
             f"[KEEP ALIVE]: {line}"
@@ -222,6 +226,13 @@ if __name__ == "__main__":
         metavar="SECONDS",
         help="Timeout set on the socket (avoid changing this value)."
     )
+    parser.add_argument(
+        "--ping-interval",
+        type=float,
+        default=4.0,
+        metavar="SECONDS",
+        help="Time between ping transmissions. Also controls the UPS information polling interval."
+    )
     
     args = parser.parse_args()
     
@@ -274,7 +285,11 @@ if __name__ == "__main__":
         keepalive_thread_Event = threading.Event()
         keepalive_thread = threading.Thread(
             target=keepalive,
-            args=(session, keepalive_thread_Event),
+            args=(
+                session,
+                keepalive_thread_Event,
+                args.ping_interval
+            ),
             daemon=True
         )
         keepalive_thread.start()
