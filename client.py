@@ -211,6 +211,13 @@ if __name__ == "__main__":
         type=str,
         help="Client name displayed on server side"
     )
+    parser.add_argument(
+        "--socket-timeout",
+        type=float,
+        default=1.0,
+        metavar="SECONDS",
+        help="Timeout set on the socket (avoid changing this value)."
+    )
     
     args = parser.parse_args()
     
@@ -258,7 +265,7 @@ if __name__ == "__main__":
             else:
                 sys.exit(180)
         
-        session._sock.settimeout(1)
+        session._sock.settimeout(args.socket_timeout)
         
         keepalive_thread_Event = threading.Event()
         keepalive_thread = threading.Thread(
