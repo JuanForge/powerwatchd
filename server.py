@@ -241,7 +241,7 @@ if __name__ == "__main__":
         "--max-clients",
         type=int,
         help="Maximum number of clients connected to the server.",
-        default=None
+        default=32
     )
     parser.add_argument(
         "--ups-backend-host",
@@ -313,7 +313,7 @@ if __name__ == "__main__":
     
     exit = threading.Event()
     
-
+    
     ups = UPS(
         cacheTime=args.ups_cache_time,
         backend=ups_client.session(
