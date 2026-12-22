@@ -317,79 +317,67 @@ if __name__ == "__main__":
     
     exit = threading.Event()
     
-    try:
-        ups = UPS(
-            cacheTime=args.ups_cache_time,
-            backend=ups_client.session(
-                backend=args.ups_backend,
-                host=args.ups_backend_host,
-                port=args.ups_backend_port,
-                name=args.ups_name
-            ),
-            debug=args.debug
-        )
-        
-        if args.prometheus:
-            threading.Thread(target=prometheus_thread, args=(metrics, args.host, args.prometheus_port, ups), daemon=True).start()
-        
-        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        sock.bind((args.host, args.port))
-        sock.listen(20)
-        
-        sock.settimeout(1)
-        
-        print(f"Server listen: {args.host}:{args.port}")
-        
-        last_ok = time.monotonic()
-        
-        while not exit.is_set():
+
+    ups = UPS(
+        cacheTime=args.ups_cache_time,
+        backend=ups_client.session(
+            backend=args.ups_backend,
+            host=args.ups_backend_host,
+            port=args.ups_backend_port,
+            name=args.ups_name
+        ),
+        debug=args.debug
+    )
+    
+    if args.prometheus:
+        threading.Thread(target=prometheus_thread, args=(metrics, args.host, args.prometheus_port, ups), daemon=True).start()
+    
+    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    sock.bind((args.host, args.port))
+    sock.listen(20)
+    
+    sock.settimeout(1)
+    
+    print(f"Server listen: {args.host}:{args.port}")
+    
+    while not exit.is_set():
+        try:
+            
             try:
-                try:
-                    conn, addr = sock.accept()
-                except TimeoutError:
-                    continue
+                conn, addr = sock.accept()
+            except TimeoutError:
+                continue
+            
+            for unit in threads.copy():
+                if not unit.is_alive():
+                    unit.join()
+                    threads.remove(unit)
+            
+            if args.max_clients is None or len(threads) < args.max_clients:
                 
-                for unit in threads.copy():
-                    if not unit.is_alive():
-                        unit.join()
-                        threads.remove(unit)
+                thread = threading.Thread(
+                    target=client,
+                    args=(
+                        conn,
+                        addr,
+                        metrics,
+                        ups,
+                        notification,
+                        exit,
+                        args.socket_timeout,
+                        args.keepalive_timeout
+                    ),
+                    daemon=True
+                )
                 
-                if args.max_clients is None or len(threads) < args.max_clients:
-                    
-                    thread = threading.Thread(
-                        target=client,
-                        args=(
-                            conn,
-                            addr,
-                            metrics,
-                            ups,
-                            notification,
-                            exit,
-                            args.socket_timeout,
-                            args.keepalive_timeout
-                        ),
-                        daemon=True
-                    )
-                    
-                    thread.start()
-                    threads.append(thread)
-                    
-                    
-                    last_ok = time.monotonic()
-                else:
-                    try: conn.close()
-                    except: pass  # noqa: E722, S110
-            except Exception:  # noqa: BLE001
-                print(traceback.format_exc())
+                thread.start()
+                threads.append(thread)
                 
-                if time.monotonic() - last_ok > 30:
-                    sys.exit(402)
-                else:
-                    time.sleep(1)
-        
-        print("exit !")
-    except KeyboardInterrupt:
-        pass
-    except Exception:  # noqa: BLE001
-        print(traceback.format_exc())
+                
+                last_ok = time.monotonic()
+            else:
+                try: conn.close()
+                except: pass  # noqa: E722, S110
+        except (ConnectionResetError, ConnectionAbortedError) as e: # for BSD
+            sys.stderr.write(str(e)+"\n")
