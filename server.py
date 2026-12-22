@@ -145,12 +145,10 @@ def client(
     finally:
         if name:
             notification.send_msg(f"logout: {name}")
-        
-        if (type(name) == str):
             metrics.removeclient(name=name, ip=addr[0])
         
-        if sock:
-            sock.close()
+        try: sock.close()
+        except Exception: pass  # noqa: BLE001, S110
 
 def prometheus_thread(metrics: prometheus.session, host: str, port: int, ups: UPS):
     conn = False
