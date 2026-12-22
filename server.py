@@ -186,10 +186,6 @@ def prometheus_thread(metrics: prometheus.session, host: str, port: int, ups: UP
         os._exit(197)
 
 if __name__ == "__main__":
-    # with open('simulate.profiles.json', 'r') as file:
-    #     profile_simulate = json.load(file)
-    #     del profile_simulate["index"]
-    
     parser = argparse.ArgumentParser(
         description="Configuration CLI",
         allow_abbrev=False
@@ -247,13 +243,6 @@ if __name__ == "__main__":
         type=int,
         default=2162
     )
-    # parser.add_argument(
-    #     "--simulate-profile",
-    #     type=str,
-    #     default=False,
-    #     help="Use a predefined simulation profile to inject synthetic UPS states for testing purposes.",
-    #     choices=profile_simulate.keys()
-    # )
     parser.add_argument(
         "--max-clients",
         type=int,
@@ -310,18 +299,6 @@ if __name__ == "__main__":
         metavar="SECONDS",
         help="Timeout set on the client socket (avoid changing this value)."
     )
-    # parser.add_argument(
-    #     "--simulate-power-outage",
-    #     action="store_true",
-    #     help=("Injects a simulated UPS state transition from online (OL) ")
-    #     + ("to on-battery (OB) by overriding exported metrics for testing and monitoring purposes.")
-    # )
-    # parser.add_argument(
-    #     "--battery-drain-rate",
-    #     type=int,
-    #     default=False,
-    #     help="Battery percentage decrease per second during simulation."
-    # )
     
     args = parser.parse_args()
     
@@ -336,18 +313,6 @@ if __name__ == "__main__":
         time_off=args.notification_off_time
     )
     notification.send(100, True, "Server started", True)
-    
-    # if any([args.simulate_profile]): # args.simulate_power_outage, args.battery_drain_rate
-    #     print("\033[38;5;208m[WARNING]\033[0m [TEST MODE] Application started in simulation mode. This instance is NOT intended for production use.\033[0m")
-    
-    simulate_profile = None
-    
-    # if args.simulate_profile:
-    #     if not str(args.simulate_profile) in profile_simulate:
-    #         print("The requested profile does not exist.")
-    #         sys.exit(234)
-    #     else:
-    #         simulate_profile: dict|None = profile_simulate[args.simulate_profile]
     
     metrics = prometheus.session()
     threads: list[threading.Thread] = []
