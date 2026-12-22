@@ -43,6 +43,8 @@ class network:
         
         self.total_recv_bytes = 0
         self.total_recv_bytes_index = 0
+        
+        self.header: int|None = None
     
     def get_total_sent(self) -> tuple[int, int]:
         """
@@ -133,12 +135,15 @@ class network:
     
     def _recv(self) -> dict[Any, Any]:
         with self.lockRecv:
-            dataSize = self._decodeInt(self._recvall(4))
+            if self.header is None:
+                self.header = self._decodeInt(self._recvall(4))
             
-            if dataSize > self.maxSizeBuffer:
-                raise errors.BlockSizeTooLarge(f"BUFFER OVERFLOW: received size: {dataSize}, Size Buffer: {self.maxSizeBuffer}")
+            if self.header > self.maxSizeBuffer:
+                raise errors.BlockSizeTooLarge(f"BUFFER OVERFLOW: received size: {self.header}, Size Buffer: {self.maxSizeBuffer}")
             
-            dataRaw = self._recvall(dataSize)
+            dataRaw = self._recvall(self.header)
+            
+            self.header = None
             
             entry: dict[Any, Any] = cbor2.loads(dataRaw)
             
