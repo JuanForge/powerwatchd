@@ -86,14 +86,13 @@ class network:
             
             return (_pkts, _bytes)
     
-    def _encodeInt(self, value: int) -> bytes: # I == 4 Go # 4 bytes
+    def _encodeInt(self, value: int) -> bytes:
         return struct.pack("!I", value)
     
     def _decodeInt(self, value: bytes) -> int:
         return struct.unpack("!I", value)[0]
     
-    # pyrefly: ignore[implicit-any-type-argument]
-    def _send(self, obj: dict):
+    def _send(self, obj: dict[Any, Any]):
         if self.debug:
             print(f"Sending: {str(obj)[:256]}")
         
@@ -102,7 +101,6 @@ class network:
             "id": secrets.token_hex(8),
             "datetime": datetime.datetime.now(datetime.UTC)
         }
-        # received
         
         payload = cbor2.dumps(payload)
         
@@ -134,8 +132,7 @@ class network:
             
             return value
     
-    # pyrefly: ignore[implicit-any-type-argument]
-    def _recv(self) -> dict:
+    def _recv(self) -> dict[Any, Any]:
         if self.debug:
             print("Waiting to receive data...")
         
@@ -146,8 +143,7 @@ class network:
         
         dataRaw = self._recvall(dataSize)
         
-        # pyrefly: ignore[implicit-any-type-argument]
-        entry: dict = cbor2.loads(dataRaw)
+        entry: dict[Any, Any] = cbor2.loads(dataRaw)
         
         with self.lockRecv:
             self.total_recv_pkts += 1
