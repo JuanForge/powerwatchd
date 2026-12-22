@@ -325,6 +325,17 @@ if __name__ == "__main__":
         debug=args.debug
     )
     
+    
+    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    sock.bind((args.host, args.port))
+    sock.listen(20)
+    
+    sock.settimeout(1)
+    
+    print(f"Server listen: {args.host}:{args.port}")
+    
+    
     if args.prometheus:
         threading.Thread(
             target=prometheus_thread,
@@ -336,15 +347,6 @@ if __name__ == "__main__":
             ),
             daemon=True
         ).start()
-    
-    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-    sock.bind((args.host, args.port))
-    sock.listen(20)
-    
-    sock.settimeout(1)
-    
-    print(f"Server listen: {args.host}:{args.port}")
     
     while not exit.is_set():
         try:
