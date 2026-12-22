@@ -160,7 +160,7 @@ def prometheus_thread(metrics: prometheus.session, host: str, port: int, ups: UP
         sock.bind((host, port))
         sock.listen(20)
         
-        print(f"Prometheus listen {host}:{port}")
+        print(f"Prometheus listen: {host}:{port}")
         while True:
             try:
                 conn = sock.accept()[0]
@@ -375,6 +375,8 @@ if __name__ == "__main__":
         sock.listen(20)
         
         sock.settimeout(1)
+        
+        print(f"Server listen: {args.host}:{args.port}")
         
         last_ok = time.monotonic()
         
