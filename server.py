@@ -138,9 +138,6 @@ def client(
     except src.protocol.network.errors.PeerClosed as e:
         sys.stderr.write(f"{type(e).__module__}.{type(e).__qualname__}: {e}\n")
     
-    except Exception:  # noqa: BLE001
-        sys.stderr.write(traceback.format_exc() + "\n")
-    
     finally:
         if name:
             notification.send_msg(f"logout: {name}")
