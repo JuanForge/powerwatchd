@@ -116,39 +116,35 @@ class network:
             self.sock.sendall(buffer) # msgpack.packb(data)
     
     def _recvall(self, size: int) -> bytes:
-        with self.lockRecv:
-            while len(self.buffer) < size: # buffer global inutile, cette fais deja tous
-                data = self.sock.recv(size - len(self.buffer))
-                
-                if not data:
-                    raise errors.PeerClosed(f"recv {len(data)} bytes")
-                
-                self.total_recv_bytes += len(data)
-                
-                self.buffer += data
+        while len(self.buffer) < size: # buffer global utile que dans le cas d'une session qui accepte les TimeoutError
+            data = self.sock.recv(size - len(self.buffer))
             
-            value = self.buffer[:size]
-            self.buffer = self.buffer[size:]
+            if not data:
+                raise errors.PeerClosed(f"recv {len(data)} bytes")
             
-            return value
+            self.total_recv_bytes += len(data)
+            
+            self.buffer += data
+        
+        value = self.buffer[:size]
+        self.buffer = self.buffer[size:]
+        
+        return value
     
     def _recv(self) -> dict[Any, Any]:
-        if self.debug:
-            print("Waiting to receive data...")
-        
-        dataSize = self._decodeInt(self._recvall(4))
-        
-        if dataSize > self.maxSizeBuffer:
-            raise errors.BlockSizeTooLarge(f"BUFFER OVERFLOW: received size: {dataSize}, Size Buffer: {self.maxSizeBuffer}")
-        
-        dataRaw = self._recvall(dataSize)
-        
-        entry: dict[Any, Any] = cbor2.loads(dataRaw)
-        
         with self.lockRecv:
+            dataSize = self._decodeInt(self._recvall(4))
+            
+            if dataSize > self.maxSizeBuffer:
+                raise errors.BlockSizeTooLarge(f"BUFFER OVERFLOW: received size: {dataSize}, Size Buffer: {self.maxSizeBuffer}")
+            
+            dataRaw = self._recvall(dataSize)
+            
+            entry: dict[Any, Any] = cbor2.loads(dataRaw)
+            
             self.total_recv_pkts += 1
-        
-        return entry["data"]
+            
+            return entry["data"]
     
     def recv(self):
         return self._recv()
