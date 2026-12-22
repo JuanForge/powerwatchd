@@ -132,12 +132,16 @@ def client(
                     return
                 # else:
                 #     continue
-    except src.ups.errors.BackendDeadError:
+    except src.ups.errors.BackendDeadError as e:
+        sys.stderr.write(f"{type(e).__module__}.{type(e).__qualname__}: {e}\n")
         exit.set()
+    
     except src.protocol.network.errors.PeerClosed as e:
-        print(f"{type(e).__module__}.{type(e).__qualname__}: {e}")
+        sys.stderr.write(f"{type(e).__module__}.{type(e).__qualname__}: {e}\n")
+    
     except Exception:  # noqa: BLE001
-        print(traceback.format_exc())
+        sys.stderr.write(traceback.format_exc() + "\n")
+    
     finally:
         if name:
             notification.send_msg(f"logout: {name}")
