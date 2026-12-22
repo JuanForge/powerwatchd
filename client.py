@@ -317,3 +317,6 @@ if __name__ == "__main__":
     except src.protocol.network.errors.PeerClosed as e:
         sys.stderr.write(f"{type(e).__module__}.{type(e).__qualname__}: {e}\n")
         sys.exit(288)
+    except KeyboardInterrupt:
+        print("KeyboardInterrupt !")
+        sys.exit(0)

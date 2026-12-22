@@ -388,3 +388,6 @@ if __name__ == "__main__":
                 except: pass  # noqa: E722, S110
         except (ConnectionResetError, ConnectionAbortedError) as e: # for BSD
             sys.stderr.write(str(e)+"\n")
+        except KeyboardInterrupt:
+            print("KeyboardInterrupt !")
+            sys.exit(0)
