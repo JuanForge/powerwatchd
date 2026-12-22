@@ -1,5 +1,3 @@
-import datetime
-import secrets
 import socket
 import struct
 import threading
@@ -99,9 +97,7 @@ class network:
             print(f"Sending: {str(obj)[:256]}")
         
         payload = {
-            "data": obj,
-            "id": secrets.token_hex(8),
-            "datetime": datetime.datetime.now(datetime.UTC)
+            "data": obj
         }
         
         payload = cbor2.dumps(payload)
