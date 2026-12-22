@@ -228,7 +228,9 @@ if __name__ == "__main__":
             try:
                 sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
                 sock.settimeout(JSON.offlineServer.tcpTimeoutSec)
+                
                 print(f"Connect ( try: {i+1})...")
+                
                 sock.connect((args.host, args.port))
                 
                 session = nt_client.client(sock)
@@ -236,7 +238,9 @@ if __name__ == "__main__":
                 print(f"name client : {name}")
                 
                 session.handshake(name)
+                
                 d = session.recv()
+                
                 if isinstance(d, types.handshake_ack):
                     print("Connect : OK")
                     break
@@ -279,23 +283,10 @@ if __name__ == "__main__":
                 
             except TimeoutError:
                 if time.monotonic() - last_frame > 10:
-                    raise RuntimeError("no complete frame for >10s")
+                    raise RuntimeError("no complete frame within the allotted time")
         
         raise RuntimeError("keepalive thread is dead")
-        
-    except KeyboardInterrupt:
-        pass
     
     except src.protocol.network.errors.PeerClosed as e:
-        print(f"{type(e).__module__}.{type(e).__qualname__}: {e}")
-    
-    except Exception:
-        print(traceback.format_exc())
-        raise
-    
-    finally:
-        # with open("session.client.json", "w", encoding="utf-8") as file:
-        #     file.write(json.dumps(app.save(), indent=4))
-        
-        if sock:
-            sock.close()
+        sys.stderr.write(f"{type(e).__module__}.{type(e).__qualname__}: {e}\n")
+        sys.exit(288)
