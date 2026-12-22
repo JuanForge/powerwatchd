@@ -28,7 +28,11 @@ def keepalive(session: nt_client.client, Event: threading.Event):
             session.ping()
             time.sleep(4)
     except:  # noqa: E722
-        print(f"KEEP ALIVE : {traceback.format_exc()}")
+        formatted = [
+            f"[KEEP ALIVE]: {line}"
+            for line in traceback.format_exc().splitlines()
+        ]
+        sys.stderr.write("\n".join(formatted) + "\n")
     finally:
         Event.set()
 
