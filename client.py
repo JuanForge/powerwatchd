@@ -190,35 +190,42 @@ if __name__ == "__main__":
         sys.exit(157)
     
     parser = argparse.ArgumentParser(
-        description="Configuration CLI",
         allow_abbrev=False
     )
+    
     parser.add_argument(
         "--host",
+        help="Server address.",
         type=str,
         default="127.0.0.1"
     )
+    
     parser.add_argument(
         "--port",
+        help="Server port.",
         type=int,
         default=2152
     )
+    
     parser.add_argument(
         "--version",
         action="store_true",
-        help="display the version and exit."
+        help="Display the version and exit."
     )
+    
     parser.add_argument(
         "--no-beep",
         action="store_false",
         default=True,
-        help="disable the beep sound for debug"
+        help="Disable the beep sound."
     )
+    
     parser.add_argument(
         "--name",
         type=str,
-        help="Client name displayed on server side"
+        help="Client name displayed on server side."
     )
+    
     parser.add_argument(
         "--socket-timeout",
         type=float,
@@ -226,6 +233,7 @@ if __name__ == "__main__":
         metavar="SECONDS",
         help="Timeout set on the socket (avoid changing this value)."
     )
+    
     parser.add_argument(
         "--ping-interval",
         type=float,
