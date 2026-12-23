@@ -16,16 +16,8 @@ PowerWatchd is a lightweight daemon for **Linux servers (tested on Debian 12)**,
 
 It integrates with systemd to gracefully shut down services based on the UPS battery status and service dependencies.
 
-Key Features:
-- Specialized UPS management
-- Event detection via USB HID (NUT)
-- Immediate, graceful service shutdowns
+---
 
-> **Note:** the client relies on `Restart=always` in its systemd unit for
-> self-healing (connection loss, keepalive death, exit codes). Without it,
-> a failed client stays dead until manual restart.
-
-> Backends other than 2 are likely to be deprecated.
 
 > Service ports must never be exposed to public networks. Always access them through an SSH tunnel.
 
@@ -34,23 +26,10 @@ Key Features:
 > > The service must run on the host as root; root privileges are required for beeper access, systemd control, and shutdown operations.
 
 ## Features
-
-- UPS event detection
-- Execution of **predefined service shutdown sequences**, respecting service dependencies
 - Shutdown triggers based on **remaining battery percentage**
 - Fully automated, **no CLI or web interface required**
 - Runs as a **systemd service**
 - **Prometheus integration** support via `--prometheus`
-
-## Backend
-
-| Value | Description |
-|-------|-------------|
-| 0 | Stable and extensively tested |
-| 1 | Under testing: functional but not yet fully stable |
-| 2 | Latest experimental version: very fast and resource-efficient |
-
-**Default value:** `2`
 
 # Helper
 ## Server
