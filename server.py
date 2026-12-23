@@ -181,31 +181,35 @@ def prometheus_thread(metrics: prometheus.session, host: str, port: int, ups: UP
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
-        description="Configuration CLI",
         allow_abbrev=False
     )
     
     parser.add_argument(
         "--host",
+        help="Listening address.",
         type=str,
         default="127.0.0.1"
     )
     
     parser.add_argument(
         "--port",
+        help="Listening port.",
         type=int,
         default=2152
     )
+    
     parser.add_argument(
         "--version",
         action="store_true",
-        help="display the version and exit."
+        help="Display the version and exit."
     )
+    
     parser.add_argument(
         "--ups-cache-time",
+        help="UPS status cache duration.",
+        metavar="SECONDS",
         type=int,
         default=1,
-        help="Cache uptime (seconds)"
     )
     
     parser.add_argument(
@@ -225,60 +229,72 @@ if __name__ == "__main__":
     parser.add_argument(
         "--debug",
         action="store_true",
-        help="enable debugging output for the program"
+        help="Enable debugging output for the program."
     )
+    
     parser.add_argument(
         "--prometheus",
         action="store_true",
         help="Expose UPS information in Prometheus format."
     )
+    
     parser.add_argument(
         "--prometheus-port",
+        help="Prometheus server listening port.",
         type=int,
         default=2162
     )
+    
     parser.add_argument(
         "--max-clients",
         type=int,
         help="Maximum number of clients connected to the server.",
         default=32
     )
+    
     parser.add_argument(
         "--ups-backend-host",
         type=str,
         help="Backend IP address to connect to.",
         default="127.0.0.1"
     )
+    
     parser.add_argument(
         "--ups-backend-port",
         type=int,
         help="Port of the backend to connect to.",
         default=3493
     )
+    
     parser.add_argument(
         "--notification-backend",
         choices=["telegram"],
         default=None,
         help="Event Notification Backend."
     )
+    
     parser.add_argument(
         "--notification-chat",
         type=str,
         default=None,
         help="Chat Variable."
     )
+    
     parser.add_argument(
         "--notification-token",
         type=str,
         default=None,
         help="Token Variable."
     )
+    
     parser.add_argument(
         "--notification-off-time",
         type=int,
         default=240,
-        help="Time interval in seconds between notifications when the UPS is offline."
+        help="Time interval between notifications when the UPS is offline.",
+        metavar="SECONDS"
     )
+    
     parser.add_argument(
         "--keepalive-timeout",
         type=float,
@@ -286,6 +302,7 @@ if __name__ == "__main__":
         metavar="SECONDS",
         help="Consider a client dead if no data is received within this time."
     )
+    
     parser.add_argument(
         "--socket-timeout",
         type=float,
