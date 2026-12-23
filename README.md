@@ -112,6 +112,49 @@ options:
                         Time between ping transmissions. Also controls the UPS information polling interval.
 ```
 
+# Service - systemd
+## Server
+```bash
+[Unit]
+Description=UPS
+After=multi-user.target
+Wants=multi-user.target
+
+[Service]
+WorkingDirectory=/root/powerwatchd
+SyslogIdentifier=ups-server
+ExecStart=/root/powerwatchd/.venv/bin/python -u /root/powerwatchd/server.py \
+    --prometheus \
+    --notification-backend telegram \
+    --notification-chat "X" \
+    --notification-token "X"
+Restart=always
+RestartSec=5s
+KillSignal=SIGINT
+
+[Install]
+WantedBy=multi-user.target
+```
+
+
+## Client
+```bash
+[Unit]
+Description=UPS
+After=multi-user.target
+Wants=multi-user.target
+
+[Service]
+WorkingDirectory=/root/powerwatchd
+SyslogIdentifier=ups
+ExecStart=/root/powerwatchd/.venv/bin/python -u /root/powerwatchd/client.py --name server
+Restart=always
+RestartSec=5s
+KillSignal=SIGINT
+
+[Install]
+WantedBy=multi-user.target
+```
 
 # INFO
 ## Synchronization
