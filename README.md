@@ -52,6 +52,67 @@ Key Features:
 
 **Default value:** `2`
 
+# Helper
+## Server
+```bash
+usage: server.py [-h] [--host HOST] [--port PORT] [--version] [--ups-cache-time SECONDS] [--ups-name UPS_NAME] [--ups-backend {0,1,2}] [--debug] [--prometheus]
+                 [--prometheus-port PROMETHEUS_PORT] [--max-clients MAX_CLIENTS] [--ups-backend-host UPS_BACKEND_HOST] [--ups-backend-port UPS_BACKEND_PORT]
+                 [--notification-backend {telegram}] [--notification-chat NOTIFICATION_CHAT] [--notification-token NOTIFICATION_TOKEN]
+                 [--notification-off-time SECONDS] [--keepalive-timeout SECONDS] [--socket-timeout SECONDS]
+
+options:
+  -h, --help            show this help message and exit
+  --host HOST           Listening address.
+  --port PORT           Listening port.
+  --version             Display the version and exit.
+  --ups-cache-time SECONDS
+                        UPS status cache duration.
+  --ups-name UPS_NAME   Name of the UPS used by the backend.
+  --ups-backend {0,1,2}
+                        UPS backend ID.
+  --debug               Enable debugging output for the program.
+  --prometheus          Expose UPS information in Prometheus format.
+  --prometheus-port PROMETHEUS_PORT
+                        Prometheus server listening port.
+  --max-clients MAX_CLIENTS
+                        Maximum number of clients connected to the server.
+  --ups-backend-host UPS_BACKEND_HOST
+                        Backend IP address to connect to.
+  --ups-backend-port UPS_BACKEND_PORT
+                        Port of the backend to connect to.
+  --notification-backend {telegram}
+                        Event Notification Backend.
+  --notification-chat NOTIFICATION_CHAT
+                        Chat Variable.
+  --notification-token NOTIFICATION_TOKEN
+                        Token Variable.
+  --notification-off-time SECONDS
+                        Time interval between notifications when the UPS is offline.
+  --keepalive-timeout SECONDS
+                        Consider a client dead if no data is received within this time.
+  --socket-timeout SECONDS
+                        Timeout set on the client socket (avoid changing this value).
+```
+
+
+# Client
+```bash
+usage: client.py [-h] [--host HOST] [--port PORT] [--version] [--no-beep] [--name NAME] [--socket-timeout SECONDS] [--ping-interval SECONDS]
+
+options:
+  -h, --help            show this help message and exit
+  --host HOST           Server address.
+  --port PORT           Server port.
+  --version             Display the version and exit.
+  --no-beep             Disable the beep sound.
+  --name NAME           Client name displayed on server side.
+  --socket-timeout SECONDS
+                        Timeout set on the socket (avoid changing this value).
+  --ping-interval SECONDS
+                        Time between ping transmissions. Also controls the UPS information polling interval.
+```
+
+
 # INFO
 ## Synchronization
 When the client runs on the same host as the server, the shutdown threshold must be adjusted to avoid race conditions during coordinated shutdown.
