@@ -208,8 +208,8 @@ if __name__ == "__main__":
     
     parser.add_argument(
         "--no-beep",
-        action="store_false",
-        default=True,
+        action="store_true",
+        default=False,
         help="Disable the beep sound."
     )
     
