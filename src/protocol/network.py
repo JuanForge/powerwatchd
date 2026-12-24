@@ -8,7 +8,6 @@ import cbor2
 
 class errors:
     class BlockSizeTooLarge(Exception): pass
-    class BlockSizeTooLargeOnStream(Exception): pass
     class PeerClosed(Exception): pass
     class SendIncomplete(Exception): pass
 
