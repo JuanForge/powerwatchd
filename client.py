@@ -11,16 +11,12 @@ from pathlib import Path
 from pydbus import SystemBus
 
 import src.protocol.network
+from src import buzzer, systemd
 from src import config_client as config
-from src import systemd
 from src.protocol import client as nt_client
 from src.protocol import types_nt as types
 from version import __schemaVersion__, __version__
 
-ifbuzzer = True
-
-if ifbuzzer:
-    from src import buzzer
 
 def keepalive(
     session: nt_client.client,
@@ -66,9 +62,9 @@ def AntiBoucle(tasks: list[config.StopTask]):
     
     return True
 
-def audio(STOP: threading.Event):
+def audio(STOP: threading.Event, buzzer_s: buzzer.load):
     while not STOP.wait(8):
-        buzzer.beep(2000, 500)
+        buzzer_s.beep(2000, 500)
 
 def _flush(x: str = ""):
     if x: print(x)
@@ -110,7 +106,7 @@ def unit(percent: int, task: config.StopTask, tasks: list[config.StopTask]):
         return False
 
 class main:
-    def __init__(self, JSON: config.Config, beep: bool = True):
+    def __init__(self, JSON: config.Config, beep: None|buzzer.load):
         self.JSON = JSON
         self.bus = SystemBus()
         self.threadbeep: None|threading.Thread = None
@@ -123,8 +119,8 @@ class main:
     def update(self, status: bool, charge: int):
         if status == False:
             print("Battery-powered server.")
-            if self.beep == True and self.threadbeep == None:
-                self.threadbeep = threading.Thread(target=audio, args=(self.threadbeepSTOP,), daemon=True)
+            if self.beep != None and self.threadbeep == None:
+                self.threadbeep = threading.Thread(target=audio, args=(self.threadbeepSTOP, buzzer_s), daemon=True)
                 self.threadbeep.start()
             
             if self.oldstatus == True:
@@ -151,7 +147,7 @@ class main:
             if self.oldstatus == False:
                 print("Server on mains power.")
             
-            if self.beep == True and self.threadbeep != None:
+            if self.beep != None and self.threadbeep != None:
                 self.threadbeepSTOP.set()
                 self.threadbeep.join()
                 self.threadbeep = None
@@ -175,9 +171,6 @@ class main:
         self.oldstatus = status
 
 if __name__ == "__main__":
-    if True == ifbuzzer:
-        buzzer.beep(2000, 500) # type: ignore
-    
     os.chdir(Path(__file__).resolve().parent)
     
     with open('config.client.json', 'r') as file:
@@ -256,9 +249,14 @@ if __name__ == "__main__":
         print(f"version : {__version__}")
         sys.exit(0)
     
+    buzzer_s = None
+    if (not args.no_beep):
+        buzzer_s = buzzer.load()
+        buzzer_s.beep(2000, 500)
+    
     name = args.name
     
-    app = main(JSON, beep=args.no_beep)
+    app = main(JSON, beep=buzzer_s)
     sock = None
     try:
         i = 0
@@ -287,7 +285,7 @@ if __name__ == "__main__":
             except Exception as e:  # noqa: BLE001
                 print(str(e))
                 i += 1
-                buzzer.beep(3000, 500)
+                if buzzer_s: buzzer_s.beep(3000, 500)
                 time.sleep(JSON.offlineServer.retryIntervalSec)
         else:
             if JSON.offlineServer.shutdown == True:
