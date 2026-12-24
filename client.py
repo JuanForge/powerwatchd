@@ -242,6 +242,14 @@ if __name__ == "__main__":
         help="Time between ping transmissions. Also controls the UPS information polling interval."
     )
     
+    parser.add_argument(
+        "--frame-timeout",
+        type=float,
+        default=10.0,
+        metavar="SECONDS",
+        help="Maximum time without a complete frame from the server before considering it dead."
+    )
+    
     args = parser.parse_args()
     
     if args.version:
@@ -317,7 +325,7 @@ if __name__ == "__main__":
                     pass
                 
             except TimeoutError:
-                if time.monotonic() - last_frame > 10:
+                if time.monotonic() - last_frame > args.frame_timeout:
                     raise RuntimeError("no complete frame within the allotted time")
         
         raise RuntimeError("keepalive thread is dead")
