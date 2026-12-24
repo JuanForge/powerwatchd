@@ -10,6 +10,7 @@ class errors:
     class BlockSizeTooLarge(Exception): pass
     class BlockSizeTooLargeOnStream(Exception): pass
     class PeerClosed(Exception): pass
+    class SendIncomplete(Exception): pass
 
 class network:
     def __init__(
@@ -111,7 +112,10 @@ class network:
             self.total_sent_bytes += buffer_len
             self.total_sent_pkts += 1
             
-            self.sock.sendall(buffer) # msgpack.packb(data)
+            try:
+                self.sock.sendall(buffer) # msgpack.packb(data)
+            except (TimeoutError, BlockingIOError):
+                raise errors.SendIncomplete()
     
     def _recvall(self, size: int) -> bytes:
         while len(self.buffer) < size: # buffer global utile que dans le cas d'une session qui accepte les TimeoutError
