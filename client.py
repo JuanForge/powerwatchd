@@ -111,7 +111,7 @@ class main:
         self.bus = SystemBus()
         self.threadbeep: None|threading.Thread = None
         self.threadbeepSTOP = threading.Event()
-        self.oldstatus: bool = True # None
+        self.oldstatus: bool = True
         self.service_table: list[dict[str, str|list[str]]] = []
         self.beep = beep
         self.tasks = self.JSON.OnBattery.StopTask
@@ -153,21 +153,22 @@ class main:
                 self.threadbeep = None
                 self.threadbeepSTOP.clear()
                 
-                for task in self.service_table:
-                    def __load__(tache: str) -> None:
-                        current = next((t for t in self.service_table if t['name'] == tache), None)
-                        if not current:
-                            print(f"[WARNING] : Unknown task : {tache}")
-                            return
-                        for dep in current.get('dependency', []):
-                            __load__(dep)
-                        
-                        print(f"[DEBUG] : Start : {tache}")
-                        
-                        systemd.service.start(tache, bus=self.bus, lock=True)
-                    if task['status'] == 'active':
-                        __load__(str(task['name']))
-                self.service_table = []
+            for task in self.service_table:
+                def __load__(tache: str) -> None:
+                    current = next((t for t in self.service_table if t['name'] == tache), None)
+                    if not current:
+                        print(f"[WARNING] : Unknown task : {tache}")
+                        return
+                    for dep in current.get('dependency', []):
+                        __load__(dep)
+                    
+                    print(f"[DEBUG] : Start : {tache}")
+                    
+                    systemd.service.start(tache, bus=self.bus, lock=True)
+                if task['status'] == 'active':
+                    __load__(str(task['name']))
+            self.service_table = []
+        
         self.oldstatus = status
 
 if __name__ == "__main__":
