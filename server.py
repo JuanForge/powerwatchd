@@ -148,7 +148,10 @@ def client(
         sys.stderr.write(f"{type(e).__module__}.{type(e).__qualname__}: {e}\n")
         exit.set()
     
-    except src.protocol.network.errors.PeerClosed as e:
+    except (
+        src.protocol.network.errors.PeerClosed,
+        src.protocol.network.errors.SendIncomplete
+    ) as e:
         sys.stderr.write(f"{type(e).__module__}.{type(e).__qualname__}: {e}\n")
     
     finally:
