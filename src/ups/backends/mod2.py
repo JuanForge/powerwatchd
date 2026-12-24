@@ -8,7 +8,7 @@ from src.ups import errors
 
 class session:
     def __init__(self, ups_name: str, host: str = "127.0.0.1", port: int = 3493, timeout: float = 1.5):
-        self.sock = socket.create_connection((host, port))
+        self.sock = socket.create_connection((host, port), timeout=timeout)
         self.sock.settimeout(timeout)
         self.ups_name = ups_name
     
