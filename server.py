@@ -1,5 +1,6 @@
 import argparse
 import os
+import selectors
 import socket
 import sys
 import threading
@@ -58,13 +59,15 @@ def client(
     notification: notification_client,
     exit: threading.Event,
     socket_timeout: float,
-    keepalive_timeout: float
+    keepalive_timeout: float,
+    event_update: socket.socket # read a bytes for Event
 ) -> None:
     start_time_connect = time.monotonic()
     
     name: str|None = None
     try:
         sock.settimeout(socket_timeout)
+        
         session = nt_client.server(sock)
         
         start_time_ping = time.monotonic()
@@ -79,32 +82,44 @@ def client(
         
         session._session.send({"type": "handshake_ack"})
         
+        
+        sock.setblocking(False)
+        selector = selectors.DefaultSelector()
+        selector.register(sock, selectors.EVENT_READ, "client")
+        selector.register(event_update, selectors.EVENT_READ, "event")
+        
         while True:
             metrics.addclient(name=name, ip=addr[0], time=int(time.monotonic() - start_time_connect))
             try:
-                data = session.recv()
+                data = None
                 
-                start_time_ping = time.monotonic()
+                selector_value = selector.select(socket_timeout)
+                if not selector_value:
+                    raise TimeoutError()
+                
+                for key, _ in selector_value:
+                    if key.data == "client":
+                        data = session.recv()
+                    
+                    elif key.data == "event":
+                        event_update.recv(1)
+                        # force send a update of the UPS, called by main loop
+                        continue
+                    
+                    else:
+                        raise KeyError("104")
+                
                 
                 if isinstance(data, types.ping):
+                    start_time_ping = time.monotonic()
                     session.pong()
                 
                 data_ups = ups.status()
-                
-                # 4 saut de lignes supprimer sur le bas +5,
-                # envois les infos sans demander un changement,
-                # devrais aussi réduire les plantages sur basse charge,
-                # essayer de voir pour réduire le débit résseau: sans le bloc il envois plus souvent les infos
-                #  le client fais sa demande tout les 4s donc on revois les info sur ce temps a la place d'un style Event,
-                # 85fc9fc6c2dc7c2a08fbda789c2e468434391ea4 contient le changement qui sont merdeux
-                # -- bas --
                 
                 session.UPS(
                     status=data_ups.status,
                     battery_charge=data_ups.battery_charge
                 )
-                
-                # end bloc
                 
                 
                 notification.send(data_ups.battery_charge, data_ups.status)
@@ -125,12 +140,10 @@ def client(
                     _bytes
                 )
                 
-            except TimeoutError:
+            except (TimeoutError, BlockingIOError):
                 if time.monotonic() - start_time_ping > keepalive_timeout:
                     sys.stderr.write("client: keepalive timeout\n")
                     return
-                # else:
-                #     continue
     except src.ups.errors.BackendDeadError as e:
         sys.stderr.write(f"{type(e).__module__}.{type(e).__qualname__}: {e}\n")
         exit.set()
@@ -326,7 +339,16 @@ if __name__ == "__main__":
     notification.send(100, True, "Server started", True)
     
     metrics = prometheus.session()
-    threads: list[threading.Thread] = []
+    
+    clients: list[
+        tuple[
+            threading.Thread,
+            tuple[
+                socket.socket, # main loop ( write )
+                socket.socket  # thread    ( read )
+            ]
+        ]
+    ] = []
     
     exit = threading.Event()
     
@@ -346,7 +368,7 @@ if __name__ == "__main__":
     sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     sock.bind((args.host, args.port))
-    sock.listen(20)
+    sock.listen(args.max_clients)
     
     sock.settimeout(1)
     
@@ -365,46 +387,73 @@ if __name__ == "__main__":
             daemon=True
         ).start()
     
+    old_ups_status: bool|None = None
+    
     while not exit.is_set():
+        # signale de changement toutes les <settimeout>s
         try:
             
             try:
                 conn, addr = sock.accept()
             except TimeoutError:
-                continue
+                conn, addr = None, None
             
-            for unit in threads.copy():
-                if not unit.is_alive():
-                    unit.join()
-                    threads.remove(unit)
+            ups_status = ups.status()
             
-            if args.max_clients is None or len(threads) < args.max_clients:
-                
-                thread = threading.Thread(
-                    target=client,
-                    args=(
-                        conn,
-                        addr,
-                        metrics,
-                        ups,
-                        notification,
-                        exit,
-                        args.socket_timeout,
-                        args.keepalive_timeout
-                    ),
-                    daemon=True
-                )
-                
-                thread.start()
-                threads.append(thread)
-                
-                
-                last_ok = time.monotonic()
-            else:
-                try: conn.close()
-                except: pass  # noqa: E722, S110
+            if not old_ups_status is ups_status.status:
+                for _ in clients:
+                    try:
+                        _[1][0].sendall(b"\x01")
+                    except BlockingIOError:
+                        continue
+            
+            old_ups_status = ups_status.status
+            
+            for thread, Event in clients.copy():
+                if not thread.is_alive():
+                    thread.join()
+                    clients.remove((thread, Event))
+            
+            if conn and addr:
+                if args.max_clients is None or len(clients) < args.max_clients:
+                    
+                    Event = socket.socketpair()
+                    Event[0].setblocking(False)
+                    Event[1].setblocking(False)
+                    
+                    thread = threading.Thread(
+                        target=client,
+                        args=(
+                            conn,
+                            addr,
+                            metrics,
+                            ups,
+                            notification,
+                            exit,
+                            args.socket_timeout,
+                            args.keepalive_timeout,
+                            Event[1]
+                        ),
+                        daemon=True
+                    )
+                    
+                    thread.start()
+                    
+                    clients.append(
+                        (
+                            thread,
+                            Event
+                        )
+                    )
+                    
+                    
+                    last_ok = time.monotonic()
+                else:
+                    try: conn.close()
+                    except: pass  # noqa: E722, S110
         except (ConnectionResetError, ConnectionAbortedError) as e: # for BSD
             sys.stderr.write(str(e)+"\n")
+        
         except KeyboardInterrupt:
             print("KeyboardInterrupt !")
             sys.exit(0)
