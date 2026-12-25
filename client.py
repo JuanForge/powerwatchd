@@ -122,9 +122,10 @@ class main:
                     )
                     
                     if isinstance(_status, dict):
-                        print(f"[{task.name}]: status '{_status}'")
+                        _status_status = ['status']
+                        print(f"[{task.name}]: status '{_status_status}'")
                         
-                        if _status['status'] in ('active',):
+                        if _status_status in ('active',):
                             self.task_table.append(
                                 task
                             )
