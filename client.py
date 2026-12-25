@@ -89,21 +89,6 @@ def shutdown():
     finally:
         os._exit(74)
 
-def unit(percent: int, task: config.StopTask, tasks: list[config.StopTask]):
-    bus = SystemBus()
-    for tache in tasks:
-        if task.name in tache.dependency:
-            status = systemd.status(tache.name, bus=bus)
-            if isinstance(status, dict):  # noqa: SIM102
-                if not status['status'] in ('inactive', 'failed', 'deactivating'):
-                    print(f"[WARNING] : {task.name} ask by {tache.name}")
-    
-    if percent <= task.percent:
-        print(f"[WARNING] : STOP : {task.name}")
-        systemd.service.stop(task.name, bus=bus, lock=True)
-        return True
-    else:
-        return False
 
 class main:
     def __init__(self, JSON: config.Config, beep: None|buzzer.load):
@@ -112,62 +97,103 @@ class main:
         self.threadbeep: None|threading.Thread = None
         self.threadbeepSTOP = threading.Event()
         self.oldstatus: bool = True
-        self.service_table: list[dict[str, str|list[str]]] = []
         self.beep = beep
-        self.tasks = self.JSON.OnBattery.StopTask
+        self.tasks = JSON.OnBattery.StopTask
+        
+        self.task_table: list[config.StopTask] = []  # service_table
+        self.task_stopped: list[config.StopTask] = []
     
-    def update(self, status: bool, charge: int):
+    def update(self, status: bool, charge: int) -> None:
         if status == False:
             print("Battery-powered server.")
-            if self.beep != None and self.threadbeep == None:
-                self.threadbeep = threading.Thread(target=audio, args=(self.threadbeepSTOP, buzzer_s), daemon=True)
-                self.threadbeep.start()
             
-            if self.oldstatus == True:
+            if self.oldstatus == True: # first battery
+                if self.beep:
+                    self.threadbeep = threading.Thread(
+                        target=audio,
+                        args=(self.threadbeepSTOP, buzzer_s),
+                        daemon=True
+                    )
+                    self.threadbeep.start()
+                
                 for task in self.tasks:
-                    _status = systemd.status(task.name, bus=self.bus)
-                    if isinstance(_status, dict):  # noqa: SIM102
+                    _status = systemd.status(
+                        task.name, bus=self.bus
+                    )
+                    
+                    if isinstance(_status, dict):
+                        print(f"[{task.name}]: status '{_status}'")
+                        
                         if _status['status'] in ('active',):
-                            self.service_table.append(
-                                {
-                                    "name": task.name,
-                                    "status": _status['status'],
-                                    "dependency": task.dependency
-                                }
+                            self.task_table.append(
+                                task
                             )
             
-            for task in self.tasks:
-                unit(charge, task, tasks=self.tasks)
-            
             if charge <= self.JSON.OnBattery.shutdown.percent:
-                print("SHUTDOWN")
+                print("SHUTDOWN !")
                 shutdown()
-        
-        elif status == True:
-            if self.oldstatus == False:
-                print("Server on mains power.")
             
-            if self.beep != None and self.threadbeep != None:
-                self.threadbeepSTOP.set()
-                self.threadbeep.join()
-                self.threadbeep = None
-                self.threadbeepSTOP.clear()
+            for task in self.task_table:
+                for deb in self.tasks:
+                    if task.name in deb.dependency:
+                        status_deb = systemd.status(
+                            deb.name,
+                            bus=self.bus
+                        )
+                        
+                        if isinstance(status_deb, dict):
+                            status_deb = status_deb['status']
+                            
+                            if not status_deb in ('inactive', 'failed', 'deactivating'):
+                                print(f"[WARNING]: {task.name} ask by {deb.name} ('{status_deb}')")
+                                continue
+                            
+                            if charge <= task.percent:
+                                print(f"[STOP] {task.name}")
+                                systemd.service.stop(
+                                    task.name,
+                                    bus=self.bus,
+                                    lock=False
+                                )
+                                self.task_stopped.append(task)
+        
+        elif status == True:  # noqa: SIM102
+            if self.oldstatus == False: # first return to sector
+                print("Server on mains power.")
                 
-            for task in self.service_table:
-                def __load__(tache: str) -> None:
-                    current = next((t for t in self.service_table if t['name'] == tache), None)
-                    if not current:
-                        print(f"[WARNING] : Unknown task : {tache}")
+                if self.threadbeep:
+                    self.threadbeepSTOP.set()
+                    self.threadbeep.join()
+                    self.threadbeep = None
+                    self.threadbeepSTOP.clear()
+                
+                index = {}
+                for t in self.task_stopped:
+                    index[t.name] = t
+                
+                def __load__(task: str) -> None:
+                    current = index.get(task)
+                    
+                    if current is None:
+                        print(f"[WARNING] : Unknown task '{task}'")
                         return
-                    for dep in current.get('dependency', []):
+                    
+                    for dep in current.dependency:
                         __load__(dep)
                     
-                    print(f"[DEBUG] : Start : {tache}")
+                    print(f"[START] {task}")
                     
-                    systemd.service.start(tache, bus=self.bus, lock=True)
-                if task['status'] == 'active':
-                    __load__(str(task['name']))
-            self.service_table = []
+                    systemd.service.start(
+                        task,
+                        bus=self.bus,
+                        lock=False
+                    )
+                
+                for task in self.task_stopped:
+                    __load__(task.name)
+                
+                self.task_stopped = []
+                self.task_table = []
         
         self.oldstatus = status
 
