@@ -1,8 +1,7 @@
+import sys
 import time
 import traceback
 from typing import Any
-
-# from pydbus import SystemBus
 
 timeout = 20
 
@@ -24,13 +23,13 @@ def start(name: str, bus: Any, lock: bool) -> bool|None:
                 break
             
             if time.monotonic() > deadline:
-                print(f"{name} : timeout state {state}")
+                sys.stderr.write(f"[systemd]: {name} timeout state {state}\n")
                 return None
             
             time.sleep(0.5)
         return True
     except Exception:  # noqa: BLE001
-        print(f"{name} : [ERROR] Failed to start the service:\n{traceback.format_exc()}")
+        sys.stderr.write(f"[systemd]: Failed to start {name}:\n{traceback.format_exc()}\n")
         return False
 
 def stop(name: str, bus: Any, lock: bool) -> bool|None:
@@ -51,11 +50,11 @@ def stop(name: str, bus: Any, lock: bool) -> bool|None:
                 break
             
             if time.monotonic() > deadline:
-                print(f"{name} : timeout state {state}")
+                sys.stderr.write(f"[systemd]: {name} timeout state {state}\n")
                 return None
             
             time.sleep(0.5)
         return True
     except Exception:  # noqa: BLE001
-        print(f"{name} : [ERROR] Failed to stop the service:\n{traceback.format_exc()}")
+        sys.stderr.write(f"[systemd]: Failed to stop the service:\n{traceback.format_exc()}\n")
         return False
