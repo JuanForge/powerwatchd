@@ -123,7 +123,7 @@ class main:
                     
                     if isinstance(_status, dict):
                         _status_status = ['status']
-                        print(f"[{task.name}]: status '{_status_status}'")
+                        print(f"[STATUS]: {task.name} : '{_status_status}'")
                         
                         if _status_status in ('active',):
                             self.task_table.append(
@@ -182,13 +182,13 @@ class main:
                     current = index.get(task)
                     
                     if current is None:
-                        print(f"[WARNING] : Unknown task '{task}'")
+                        print(f"[WARNING]: Unknown task '{task}'")
                         return
                     
                     for dep in current.dependency:
                         __load__(dep)
                     
-                    print(f"[START] {task}")
+                    print(f"[START]: {task}")
                     
                     systemd.service.start(
                         task,
