@@ -1,20 +1,25 @@
+import sys
 import traceback
 from typing import Any, Literal
 
-# from pydbus import SystemBus
 
-
-def status(name: str, bus: Any) -> dict[
-                                                    Literal["status", "boot"],
-                                                    Literal[
-                                                        "active", "reloading", "inactive", "failed",
-                                                        "activating", "deactivating", "maintenance",
-                                                        "unknown", "error",
-                                                        "enabled", "disabled", "static", "indirect", "masked"
-                                                    ]
-                                                ] | None:
+def status(
+    name: str,
+    bus: Any
+) -> dict[
+    Literal[
+        "status",
+        "boot"
+    ],
+    Literal[
+        "active", "reloading", "inactive", "failed",
+        "activating", "deactivating", "maintenance",
+        "unknown", "error",
+        "enabled", "disabled", "static", "indirect", "masked"
+    ]
+] | None:
     """
-    - False:            Erreur.
+    - None:            Erreur.
     
     - status
         - "active":        🟢 Actif
@@ -41,8 +46,10 @@ def status(name: str, bus: Any) -> dict[
         enabled_state = systemd.GetUnitFileState(full_unit_name)
         unit = bus.get(".systemd1", unit_path)
         
-        return {"status": unit.ActiveState,
-                "boot": enabled_state}
+        return {
+            "status": unit.ActiveState,
+            "boot": enabled_state
+        }
     except Exception:  # noqa: BLE001
-        print(f"[❌] Error for {name} : {traceback.format_exc()}")
+        sys.stderr.write(f"[systemd]: status error for {name} :\n{traceback.format_exc()}\n")
         return None
