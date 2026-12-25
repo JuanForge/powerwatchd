@@ -134,6 +134,9 @@ class main:
                 shutdown()
             
             for task in self.task_table:
+                
+                task_shutdown: bool = True
+                
                 for deb in self.tasks:
                     if task.name in deb.dependency:
                         status_deb = systemd.status(
@@ -145,17 +148,18 @@ class main:
                             status_deb = status_deb['status']
                             
                             if not status_deb in ('inactive', 'failed', 'deactivating'):
-                                print(f"[WARNING]: {task.name} ask by {deb.name} ('{status_deb}')")
-                                continue
-                            
-                            if charge <= task.percent:
-                                print(f"[STOP] {task.name}")
-                                systemd.service.stop(
-                                    task.name,
-                                    bus=self.bus,
-                                    lock=False
-                                )
-                                self.task_stopped.append(task)
+                                print(f"[WARNING]: '{task.name}' ask by '{deb.name}' ('{status_deb}') and possibly others.")
+                                task_shutdown = False
+                                break
+                
+                if task_shutdown and (charge <= task.percent):
+                    print(f"[STOP]: {task.name}")
+                    systemd.service.stop(
+                        task.name,
+                        bus=self.bus,
+                        lock=False
+                    )
+                    self.task_stopped.append(task)
         
         elif status == True:  # noqa: SIM102
             if self.oldstatus == False: # first return to sector
