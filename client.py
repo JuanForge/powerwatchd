@@ -206,15 +206,6 @@ class main:
 if __name__ == "__main__":
     os.chdir(Path(__file__).resolve().parent)
     
-    with open('config.client.json', 'r') as file:
-        JSON = config.Config.model_validate_json(file.read())
-    
-    if JSON.schemaVersion != __schemaVersion__:
-        sys.exit(158)
-    
-    if not AntiBoucle(JSON.OnBattery.StopTask):
-        sys.exit(157)
-    
     parser = argparse.ArgumentParser(
         allow_abbrev=False
     )
@@ -288,6 +279,16 @@ if __name__ == "__main__":
         buzzer_s.beep(2000, 500)
     
     name = args.name
+    
+    with open('config.client.json', 'r') as file:
+        JSON = config.Config.model_validate_json(file.read())
+    
+    if JSON.schemaVersion != __schemaVersion__:
+        sys.exit(158)
+    
+    if not AntiBoucle(JSON.OnBattery.StopTask):
+        sys.exit(157)
+    
     
     app = main(JSON, beep=buzzer_s)
     sock = None
