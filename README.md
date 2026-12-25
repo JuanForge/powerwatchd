@@ -34,10 +34,9 @@ It integrates with systemd to gracefully shut down services based on the UPS bat
 # Helper
 ## Server
 ```bash
-usage: server.py [-h] [--host HOST] [--port PORT] [--version] [--ups-cache-time SECONDS] [--ups-name UPS_NAME] [--ups-backend {0,1,2}] [--debug] [--prometheus]
-                 [--prometheus-port PROMETHEUS_PORT] [--max-clients MAX_CLIENTS] [--ups-backend-host UPS_BACKEND_HOST] [--ups-backend-port UPS_BACKEND_PORT]
-                 [--notification-backend {telegram}] [--notification-chat NOTIFICATION_CHAT] [--notification-token NOTIFICATION_TOKEN]
-                 [--notification-off-time SECONDS] [--keepalive-timeout SECONDS] [--socket-timeout SECONDS]
+usage: server.py [-h] [--host HOST] [--port PORT] [--version]
+                 [--ups-cache-time SECONDS] [--ups-name UPS_NAME] [--ups-backend {0,1,2}] [--debug] [--prometheus] [--prometheus-port PROMETHEUS_PORT] [--max-clients MAX_CLIENTS] [--ups-backend-host UPS_BACKEND_HOST] [--ups-backend-port UPS_BACKEND_PORT]
+                 [--notification-backend {telegram}] [--notification-chat NOTIFICATION_CHAT] [--notification-token NOTIFICATION_TOKEN] [--notification-off-time SECONDS] [--keepalive-timeout SECONDS] [--socket-timeout SECONDS]
 
 options:
   -h, --help            show this help message and exit
@@ -76,7 +75,7 @@ options:
 
 # Client
 ```bash
-usage: client.py [-h] [--host HOST] [--port PORT] [--version] [--no-beep] [--name NAME] [--socket-timeout SECONDS] [--ping-interval SECONDS]
+usage: client.py [-h] [--host HOST] [--port PORT] [--version] [--no-beep] [--name NAME] [--socket-timeout SECONDS] [--ping-interval SECONDS] [--frame-timeout SECONDS]
 
 options:
   -h, --help            show this help message and exit
@@ -89,6 +88,9 @@ options:
                         Timeout set on the socket (avoid changing this value).
   --ping-interval SECONDS
                         Time between ping transmissions. Also controls the UPS information polling interval.
+  --frame-timeout SECONDS
+                        Maximum time without a complete frame from the server before considering it dead.
+
 ```
 
 # Service - systemd
