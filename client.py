@@ -15,7 +15,7 @@ from src import buzzer, systemd
 from src import config_client as config
 from src.protocol import client as nt_client
 from src.protocol import types_nt as types
-from version import __schemaVersion__, __version__
+from version import __version__
 
 
 def keepalive(
