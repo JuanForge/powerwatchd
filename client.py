@@ -283,9 +283,6 @@ if __name__ == "__main__":
     with open('config.client.json', 'r') as file:
         JSON = config.Config.model_validate_json(file.read())
     
-    if JSON.schemaVersion != __schemaVersion__:
-        sys.exit(158)
-    
     if not AntiBoucle(JSON.OnBattery.StopTask):
         sys.exit(157)
     
