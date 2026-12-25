@@ -58,14 +58,15 @@ class main:
                 time.sleep(interval)
     
     def _send(self, content: str, fork: bool):
-        if fork:
-            threading.Thread(
-                target=self._thread,
-                args=(content,),
-                daemon=True
-            ).start()
-        else:
-            self._thread(content, _interval=0.0, use_raise=True)
+        if not self.backend is None:
+            if fork:
+                threading.Thread(
+                    target=self._thread,
+                    args=(content,),
+                    daemon=True
+                ).start()
+            else:
+                self._thread(content, _interval=0.0, use_raise=True)
     
     def send_msg(self, content: str, fork: bool = True):
         self._send(content, fork=fork)
