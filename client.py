@@ -134,6 +134,8 @@ class main:
                 shutdown()
             
             for task in self.task_table:
+                if task in self.task_stopped:
+                    continue
                 
                 task_shutdown: bool = True
                 
