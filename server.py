@@ -103,6 +103,7 @@ def client(
                     
                     elif key.data == "event":
                         event_update.recv(1)
+                        print("recv event !")
                         # force send a update of the UPS, called by main loop
                         continue
                     
@@ -404,6 +405,7 @@ if __name__ == "__main__":
             ups_status = ups.status()
             
             if not old_ups_status is ups_status.status:
+                print("send event !")
                 for _ in clients:
                     try:
                         _[1][0].sendall(b"\x01")
