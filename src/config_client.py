@@ -18,7 +18,7 @@ class OfflineServer(StrictModel):
 
 
 class Shutdown(StrictModel):
-    percent: int = Field(default=100, ge=0, le=100)
+    percent: int = Field(ge=0, le=100)
 
 
 class StopTask(StrictModel):
