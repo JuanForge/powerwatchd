@@ -305,7 +305,7 @@ if __name__ == "__main__":
                 
                 print(f"name client : {name}")
                 
-                session.handshake(name)
+                session.handshake(name, shutdown=JSON.OnBattery.shutdown.percent)
                 
                 d = session.recv()
                 

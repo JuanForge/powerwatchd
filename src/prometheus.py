@@ -17,7 +17,7 @@ class session:
             "clients": Gauge(
                 "clients",
                 "connected clients",
-                ["name", "ip"],
+                ["name", "ip", "shutdown"],
                 registry=self.registry
             )
         }
@@ -102,10 +102,33 @@ class session:
             + data
         )
     
-    def addclient(self, name: str, ip: str|None = None, time: int = 1) -> None:
-        self.metrics["clients"].labels(name=name, ip=str(ip)).set(time) # type: ignore
-    def removeclient(self, name: str, ip: str|None = None) -> None:
-        self.metrics["clients"].remove_by_labels({"name": name, "ip": str(ip)})
+    def addclient(
+        self,
+        name: str,
+        shutdown: str,
+        ip: str|None = None,
+        time: int = 1
+    ) -> None:
+        # pyrefly: ignore[missing-attribute]
+        self.metrics["clients"].labels(
+            name=name,
+            ip=str(ip),
+            shutdown=shutdown
+        ).set(time)
+    
+    def removeclient(
+        self,
+        name: str,
+        shutdown: str,
+        ip: str|None = None
+    ) -> None:
+        self.metrics["clients"].remove_by_labels(
+            {
+                "name": name,
+                "ip": str(ip),
+                "shutdown": shutdown
+            }
+        )
 
 if __name__ == "__main__":
     s = session()

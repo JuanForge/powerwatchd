@@ -65,6 +65,7 @@ def client(
     start_time_connect = time.monotonic()
     
     name: str|None = None
+    shutdown: str|None = None
     try:
         sock.settimeout(socket_timeout)
         
@@ -77,6 +78,7 @@ def client(
             raise ConnectionError("Expected handshake message")
         
         name = str(data['name'] or "unknown")
+        shutdown = str(data.get("shutdown", "unknown"))
         
         notification.send_msg(f"login: {name}")
         
@@ -89,7 +91,7 @@ def client(
         selector.register(event_update, selectors.EVENT_READ, "event")
         
         while True:
-            metrics.addclient(name=name, ip=addr[0], time=int(time.monotonic() - start_time_connect))
+            metrics.addclient(name=name, shutdown=shutdown, ip=addr[0], time=int(time.monotonic() - start_time_connect))
             try:
                 data = None
                 
@@ -156,9 +158,9 @@ def client(
         sys.stderr.write(f"{type(e).__module__}.{type(e).__qualname__}: {e}\n")
     
     finally:
-        if name:
+        if name and shutdown:
             notification.send_msg(f"logout: {name}")
-            metrics.removeclient(name=name, ip=addr[0])
+            metrics.removeclient(name=name, shutdown=shutdown, ip=addr[0])
         
         try: sock.close()
         except Exception: pass  # noqa: BLE001, S110

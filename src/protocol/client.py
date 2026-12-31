@@ -9,9 +9,13 @@ class client:
         self._sock = sock
         self._session = network.network(sock)
     
-    def handshake(self, name: str) -> None:
+    def handshake(self, name: str, shutdown: int) -> None:
         self._session.send(
-            {"type": "handshake_name", "name": name}
+            {
+                "type": "handshake_name",
+                "name": name,
+                "shutdown": shutdown
+            }
         )
     
     def ping(self) -> None:
