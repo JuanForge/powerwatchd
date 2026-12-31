@@ -122,7 +122,7 @@ class main:
                     )
                     
                     if isinstance(_status, dict):
-                        _status_status = ['status']
+                        _status_status = _status['status']
                         print(f"[STATUS]: {task.name} : '{_status_status}'")
                         
                         if _status_status in ('active',):
