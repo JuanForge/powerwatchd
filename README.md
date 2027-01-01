@@ -26,8 +26,36 @@ It integrates with systemd to gracefully shut down services based on the UPS bat
 
 # 🏗️ Architecture
 
-flowchart LR
-    C["client.py<br/>(beep, %)"] <-->|TCP| S["server.py<br/>(decisions)"] <-->|NUT| U["UPS"]
+
+```mermaid
+flowchart TB
+    subgraph PWR["⚡ Power"]
+        UPS[("🔋 UPS")] --> NUT["NUT<br/>nut-server"]
+    end
+
+    SRV["server.py<br/>monitoring & serving"]
+
+    subgraph CL["💻 Clients"]
+        CLI["client.py"]
+    end
+
+    subgraph ACT["🛠️ Client actions"]
+        SVC["systemd services<br/>via D-Bus"]
+        KRN["kernel<br/>shutdown"]
+    end
+
+    subgraph OUT["📤 Outputs"]
+        PROM["Prometheus"]
+        NB["notification backends<br/>(Telegram, ...)"]
+    end
+
+    NUT -->|UPS metrics| SRV
+    SRV <-->|TCP| CLI
+    CLI -->|D-Bus| SVC
+    CLI -->|shutdown| KRN
+    SRV -->|metrics| PROM
+    SRV -->|notifications| NB
+```
 
 
 
