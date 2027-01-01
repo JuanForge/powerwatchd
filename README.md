@@ -4,11 +4,12 @@ Although updates may not be frequent, this is intentional: development prioritiz
 It is personally used to validate its robustness in real usage scenarios.
 ```
 
-### Make sure to download the releases, not the main branch.
+> ### Make sure to download the releases, not the main branch.
 
 ## **An open-source project dedicated to intelligent power management for Linux servers running 24/7.**
 
 It monitors power conditions and UPS status, detects outages and anomalies, and automatically executes scheduled actions to protect services, prevent data corruption, and ensure system continuity.
+
 
 # Overview
 
@@ -25,11 +26,21 @@ It integrates with systemd to gracefully shut down services based on the UPS bat
 
 > > The service must run on the host as root; root privileges are required for beeper access, systemd control, and shutdown operations.
 
-## Features
+# Features
 - Shutdown triggers based on **remaining battery percentage**
 - Fully automated, **no CLI or web interface required**
 - Runs as a **systemd service**
 - **Prometheus integration** support via `--prometheus`
+
+
+# Requirements
+
+- Python **3.12.3**
+- [NUT (Network UPS Tools)](https://github.com/networkupstools/nut), already installed,
+  running and **listening on a port**
+- Root privileges: required for beeper access, systemd control and shutdown operations
+
+
 
 # Helper
 ## Server
@@ -73,7 +84,7 @@ options:
 ```
 
 
-# Client
+## Client
 ```bash
 usage: client.py [-h] [--host HOST] [--port PORT] [--version] [--no-beep] [--name NAME] [--socket-timeout SECONDS] [--ping-interval SECONDS] [--frame-timeout SECONDS]
 
@@ -143,6 +154,3 @@ When the client runs on the same host as the server, the shutdown threshold must
 If all components share the same threshold, the master node may terminate before propagating shutdown signals to its clients.
 
 Therefore, the master server should use a lower threshold than its clients (e.g., 20% for the master vs 25% for clients) to guarantee proper shutdown sequencing.
-
-# Python
-python3.12.3
