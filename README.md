@@ -4,7 +4,8 @@ Although updates may not be frequent, this is intentional: development prioritiz
 It is personally used to validate its robustness in real usage scenarios.
 ```
 
-> ### Make sure to download the releases, not the main branch.
+> [!IMPORTANT]
+> 📦 **Always download the [latest release](https://github.com/JuanForge/POWERWATCHD/releases/latest), not the main branch.**
 
 ## **An open-source project dedicated to intelligent power management for Linux servers running 24/7.**
 
