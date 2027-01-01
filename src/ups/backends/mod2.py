@@ -1,6 +1,5 @@
 import socket
 import traceback
-from typing import Any
 
 import src.ups.types
 from src.ups import errors
@@ -17,7 +16,7 @@ class session:
         
         self.payloadEnd = f"END LIST VAR {self.ups_name}".encode("utf-8")  # noqa: UP012
     
-    def _decoder(self, data: str):
+    def _decoder(self, data: str) -> dict[str, str]:
         d = {}
         for line in data.splitlines():
             if line.startswith("VAR "):               # VAR {ups.name} driver.version.usb "libusb-1.0.26 (API: 0x1000109)"
@@ -25,7 +24,7 @@ class session:
                 d[parts[2]] = parts[3].strip('"')     # value, parts[3][1:-1] = |2 = driver.version.usb, 3 = "libusb-1.0.26, 1:-1 = (API: 0x1000109)"|
         return d
     
-    def _status(self) -> dict[Any, Any]:
+    def _status(self) -> dict[str, str]:
         "raise with errors.BackendDeadError"
         buffer = b""
         try:
