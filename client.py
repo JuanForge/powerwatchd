@@ -123,7 +123,7 @@ class main:
                     
                     if isinstance(_status, dict):
                         _status_status = _status['status']
-                        print(f"[STATUS]: {task.name} : '{_status_status}'")
+                        print(f"[STATUS]: [{task.name}]: '{_status_status}'")
                         
                         if _status_status in ('active',):
                             self.task_table.append(
@@ -182,7 +182,7 @@ class main:
                     current = index.get(task)
                     
                     if current is None:
-                        print(f"[WARNING]: Unknown task '{task}'")
+                        print(f"[WARNING]: Unknown task: '{task}'")
                         return
                     
                     for dep in current.dependency:
@@ -297,7 +297,7 @@ if __name__ == "__main__":
                 sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
                 sock.settimeout(JSON.offlineServer.tcpTimeoutSec)
                 
-                print(f"Connect ( try: {i+1})...")
+                print(f"Connect (try: {i+1})...")
                 
                 sock.connect((args.host, args.port))
                 
