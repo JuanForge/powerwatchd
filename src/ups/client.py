@@ -1,6 +1,3 @@
-
-
-
 from typing import Literal
 
 import src.ups.types

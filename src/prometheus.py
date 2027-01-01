@@ -86,7 +86,7 @@ class session:
                     self.metrics[name] = m
                 if isinstance(m, Info): m.info({"value": str(value)})
     
-    def update(self, dico: dict[str, str | int | float]) -> dict:
+    def update(self, dico: dict[str, str]):
         for key, value in dico.items():
             self._set_value(key, value)
         return self.metrics

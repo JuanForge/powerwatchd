@@ -185,7 +185,6 @@ def prometheus_thread(metrics: prometheus.session, host: str, port: int, ups: UP
                         break
                     data += chunk
                 else:
-                    # pyrefly: ignore[bad-argument-type]
                     metrics.update(ups.status().raw)
                     conn.sendall(metrics._dumps())
             except Exception:  # noqa: BLE001
