@@ -70,7 +70,7 @@ flowchart TB
 
 # 📋 Requirements
 
-- Python **3.12.3**
+- Python **3.11.2**, **3.12.3**
 - [NUT (Network UPS Tools)](https://github.com/networkupstools/nut), already installed, running and **listening on a port**
 
 
@@ -143,9 +143,9 @@ options:
 ```
 </details>
 
-# Service - systemd
+# ⚙️ Deployment (systemd)
 ## Server
-```bash
+```ini
 [Unit]
 Description=UPS
 After=multi-user.target
@@ -169,7 +169,7 @@ WantedBy=multi-user.target
 
 
 ## Client
-```bash
+```ini
 [Unit]
 Description=UPS
 After=multi-user.target
@@ -187,9 +187,16 @@ KillSignal=SIGINT
 WantedBy=multi-user.target
 ```
 
-# INFO
-## Synchronization
-When the client runs on the same host as the server, the shutdown threshold must be adjusted to avoid race conditions during coordinated shutdown.
-If all components share the same threshold, the master node may terminate before propagating shutdown signals to its clients.
 
-Therefore, the master server should use a lower threshold than its clients (e.g., 20% for the master vs 25% for clients) to guarantee proper shutdown sequencing.
+## 🔗 Shutdown Coordination
+
+When the client runs on the **same host** as the server, adjust the shutdown thresholds to avoid race conditions during coordinated shutdown.
+
+If all components share the same threshold, the master node may terminate **before propagating shutdown signals** to its clients.
+
+| Node | Threshold |
+|---|---|
+| Master server | 20 % |
+| Clients | 25 % |
+
+This guarantees proper shutdown sequencing: clients shut down first, the master last.
