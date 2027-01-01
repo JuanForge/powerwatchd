@@ -240,7 +240,7 @@ if __name__ == "__main__":
         "--ups-backend",
         type=str,
         help="UPS backend ID.",
-        choices=["0", "1", "2"],
+        choices=["2"],
         default="2"
     )
     
