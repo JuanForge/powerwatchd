@@ -1,50 +1,56 @@
-```text
-This tool is actively maintained.
-Although updates may not be frequent, this is intentional: development prioritizes stability, reliability, and long-term correctness rather than continuous feature addition.
-It is personally used to validate its robustness in real usage scenarios.
-```
+**Intelligent power management for Linux servers running 24/7.**
+
 
 > [!IMPORTANT]
 > 📦 **Always download the [latest release](https://github.com/JuanForge/POWERWATCHD/releases/latest), not the main branch.**
 
-## **An open-source project dedicated to intelligent power management for Linux servers running 24/7.**
 
+> [!NOTE]
+> 🛡️ **Actively maintained.** Infrequent updates are intentional: stability, reliability and long-term correctness first. Personally used to validate robustness in real-world scenarios.
+
+
+> [!WARNING]
+> 🔒 **Never expose service ports to public networks**, always access them through an SSH tunnel.
+> 🔑 **Run on the host as root** (beeper access, systemd control, shutdown).
+> 📊 Tasks without a defined percentage are assigned 100%.
+
+
+# 📖 Overview
+
+
+PowerWatchd is a lightweight daemon for **Linux servers (tested on Debian 12)** designed to protect services during UPS power outages.
 It monitors power conditions and UPS status, detects outages and anomalies, and automatically executes scheduled actions to protect services, prevent data corruption, and ensure system continuity.
-
-
-# Overview
-
-PowerWatchd is a lightweight daemon for **Linux servers (tested on Debian 12)**, designed to protect services during UPS power outages.
 
 It integrates with systemd to gracefully shut down services based on the UPS battery status and service dependencies.
 
----
+
+# 🏗️ Architecture
+
+flowchart LR
+    C["client.py<br/>(beep, %)"] <-->|TCP| S["server.py<br/>(decisions)"] <-->|NUT| U["UPS"]
 
 
-> Service ports must never be exposed to public networks. Always access them through an SSH tunnel.
 
-> Tasks without a defined percentage are assigned a value of 100%.
+# ✨ Features
 
-> > The service must run on the host as root; root privileges are required for beeper access, systemd control, and shutdown operations.
-
-# Features
-- Shutdown triggers based on **remaining battery percentage**
-- Fully automated, **no CLI or web interface required**
-- Runs as a **systemd service**
-- **Prometheus integration** support via `--prometheus`
+- 🔋 Shutdown triggers based on **remaining battery percentage**
+- 🤖 Fully automated, no CLI or web interface required
+- ⚙️ Runs as a **systemd service**
+- 📈 **Prometheus integration** via `--prometheus`
+- ✉️ **Telegram notifications** for outage events
 
 
-# Requirements
+# 📋 Requirements
 
 - Python **3.12.3**
-- [NUT (Network UPS Tools)](https://github.com/networkupstools/nut), already installed,
-  running and **listening on a port**
-- Root privileges: required for beeper access, systemd control and shutdown operations
+- [NUT (Network UPS Tools)](https://github.com/networkupstools/nut), already installed, running and **listening on a port**
 
 
+# 📚 CLI Reference
 
-# Helper
-## Server
+<details>
+<summary><code>server.py</code> — options</summary>
+
 ```bash
 usage: server.py [-h] [--host HOST] [--port PORT] [--version]
                  [--ups-cache-time SECONDS] [--ups-name UPS_NAME] [--ups-backend {0,1,2}] [--debug] [--prometheus] [--prometheus-port PROMETHEUS_PORT] [--max-clients MAX_CLIENTS] [--ups-backend-host UPS_BACKEND_HOST] [--ups-backend-port UPS_BACKEND_PORT]
@@ -83,9 +89,12 @@ options:
   --socket-timeout SECONDS
                         Timeout set on the client socket (avoid changing this value).
 ```
+</details>
 
 
-## Client
+<details>
+<summary><code>client.py</code> — options</summary>
+
 ```bash
 usage: client.py [-h] [--host HOST] [--port PORT] [--version] [--no-beep] [--name NAME] [--socket-timeout SECONDS] [--ping-interval SECONDS] [--frame-timeout SECONDS]
 
@@ -104,6 +113,7 @@ options:
                         Maximum time without a complete frame from the server before considering it dead.
 
 ```
+</details>
 
 # Service - systemd
 ## Server
