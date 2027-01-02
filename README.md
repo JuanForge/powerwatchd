@@ -10,8 +10,8 @@
 
 
 > [!WARNING]
-> 🔒 **Never expose service ports to public networks**, always access them through an SSH tunnel.
-> 🔑 **Run on the host as root** (beeper access, systemd control, shutdown).
+> 🔒 **Never expose service ports to public networks**, always access them through an SSH tunnel. <br>
+> 🔑 **Run on the host as root** (beeper access, systemd control, shutdown). <br>
 > 📊 Tasks without a defined percentage are assigned 100%.
 
 
@@ -77,7 +77,7 @@ flowchart TB
 # 📚 CLI Reference
 
 <details>
-<summary><code>server.py</code> — options</summary>
+<summary><code><strong>server.py</code></strong> — options</summary>
 
 ```bash
 usage: server.py [-h] [--host HOST] [--port PORT] [--version]
@@ -121,7 +121,7 @@ options:
 
 
 <details>
-<summary><code>client.py</code> — options</summary>
+<summary><code><strong>client.py</strong></code> — options</summary>
 
 ```bash
 usage: client.py [-h] [--host HOST] [--port PORT] [--version] [--no-beep] [--name NAME] [--socket-timeout SECONDS] [--ping-interval SECONDS] [--frame-timeout SECONDS]
