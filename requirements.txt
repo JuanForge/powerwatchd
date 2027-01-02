@@ -1,11 +1,11 @@
 pydbus==0.6.0
 
 # protocol
-cbor2==6.3.0
+cbor2==6.4.0
 
 prometheus-client==0.27.0
 
 pydantic==2.14.4
 
 # notification - telegram
-requests
+requests==2.34.2
