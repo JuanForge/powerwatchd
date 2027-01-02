@@ -6,7 +6,8 @@
 
 
 > [!NOTE]
-> 🛡️ **Actively maintained.** Infrequent updates are intentional: stability, reliability and long-term correctness first. Personally used to validate robustness in real-world scenarios.
+> 🛡️ **Actively maintained.** Infrequent updates are intentional: stability, reliability and long-term correctness first. <br>
+> Personally used to validate robustness in real-world scenarios.
 
 
 > [!WARNING]
