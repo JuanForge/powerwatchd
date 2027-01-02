@@ -7,7 +7,9 @@
     "shutdown": false
   },
   "OnBattery": {
-    "shutdown": {"percent": 25},
+    "shutdown": {
+      "percent": 25
+    },
     "StopTask": [
       {
         "name": "tor"
@@ -31,7 +33,9 @@
         "name": "App",
         "dependency": ["tor", "nginx", "mongod"]
       },
-      {"name": "mongod2"}
+      {
+        "name": "mongod2"
+      }
     ]
   }
 }
